@@ -439,19 +439,20 @@ html[${HTML_ACTIVE_ATTR}="1"] body[data-agy-font]:not([data-has-browser-hole="tr
   background: transparent !important;
   background-color: transparent !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] #root,
-html[${HTML_ACTIVE_ATTR}="1"] #root > div,
-html[${HTML_ACTIVE_ATTR}="1"] .theme-standalone {
+html[${HTML_ACTIVE_ATTR}="1"] body > :not(#${LAYER_ID}):not([role="dialog"]):not([data-radix-popper-content-wrapper]):not(#ag-live-metrics-tooltip):not(#ag-quota-tooltip) {
   position: relative;
   z-index: 1;
-  background: transparent !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-clear="1"] {
   background-color: transparent !important;
+  background-image: none !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"],
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 24%), transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home, .agy-titlebar):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor) {
   background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 18%), transparent) !important;
-}
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 30%), transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] .surface-composer-card {
   background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 76%, transparent) !important;
@@ -598,6 +599,51 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     return layer;
   }
 
+  function syncWallpaperClearAncestors(active) {
+    if (!document.body) return;
+    if (!active) {
+      document.querySelectorAll('[data-ag-wp-clear="1"]').forEach((el) => el.removeAttribute('data-ag-wp-clear'));
+      document.querySelectorAll('[data-ag-wp-sidebar="1"]').forEach((el) => el.removeAttribute('data-ag-wp-sidebar'));
+      return;
+    }
+    const skipEl = (el) =>
+      !el ||
+      el === document.body ||
+      el === document.documentElement ||
+      el.id === LAYER_ID ||
+      el.matches?.('.surface-composer-card, [role="dialog"], [role="menu"], [role="listbox"], #ag-sidebar-quota-btn, #ag-live-metrics-tooltip, #ag-quota-tooltip, .agy-card');
+
+    const markChain = (startEl, attrName) => {
+      let cur = startEl;
+      let depth = 0;
+      while (cur && cur !== document.body && cur !== document.documentElement && depth < 16) {
+        if (!skipEl(cur)) {
+          if (cur.getAttribute(attrName) !== '1') {
+            cur.setAttribute(attrName, '1');
+          }
+        }
+        cur = cur.parentElement;
+        depth++;
+      }
+    };
+
+    const mainAnchors = document.querySelectorAll(
+      '[id="antigravity.agentSidePanelInputBox"], [data-markdown-root], main, .agy-inset-shell, .agy-home, .agy-titlebar'
+    );
+    mainAnchors.forEach((a) => markChain(a.parentElement || a, 'data-ag-wp-clear'));
+
+    const sidebarAnchors = document.querySelectorAll(
+      '[data-testid="conversation-list-sidebar"], [data-testid="settings-button"]'
+    );
+    sidebarAnchors.forEach((a) => {
+      const sideRoot = a.closest('aside, .bg-sidebar, [data-testid="conversation-list-sidebar"]') || a.parentElement;
+      if (sideRoot && !skipEl(sideRoot)) {
+        sideRoot.setAttribute('data-ag-wp-sidebar', '1');
+        markChain(sideRoot.parentElement, 'data-ag-wp-clear');
+      }
+    });
+  }
+
   function applyWallpaperVisuals() {
     if (disposed) return;
     const layer = ensureLayer();
@@ -612,7 +658,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       document.documentElement.style.setProperty('--ag-user-wp-blur', `${prefs.blurPx}px`);
       document.documentElement.style.setProperty('--ag-user-wp-scale', prefs.blurPx > 0 ? '1.05' : '1');
       document.documentElement.style.setProperty('--ag-user-wp-surface', `${prefs.surfaceAlpha}%`);
-      document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(92, prefs.surfaceAlpha + 12)}%`);
+      document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(92, prefs.surfaceAlpha + 8)}%`);
     }
     if (document.body) {
       if (active) {
@@ -631,11 +677,15 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         }
       }
     }
+    syncWallpaperClearAncestors(active);
     syncSettingsUiState();
   }
 
   async function handleFileSelected(file) {
-    if (!file || !String(file.type || '').startsWith('image/')) return;
+    if (!file) return;
+    const mime = String(file.type || '');
+    const name = String(file.name || '');
+    if (mime && !mime.startsWith('image/') && !/\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(name)) return;
     try {
       const dataUri = await blobToDataUri(file);
       if (!dataUri) return;
@@ -946,13 +996,19 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   })();
 
   ensureSettingsControls();
-  const settingsTimer = setInterval(ensureSettingsControls, 800);
+  const settingsTimer = setInterval(() => {
+    ensureSettingsControls();
+    if (prefs.enabled && currentDataUri) {
+      syncWallpaperClearAncestors(true);
+    }
+  }, 800);
 
   if (ctx && typeof ctx.onCleanup === 'function') {
     ctx.onCleanup(() => {
       disposed = true;
       clearInterval(settingsTimer);
       currentDataUri = '';
+      syncWallpaperClearAncestors(false);
       if (document.documentElement) {
         document.documentElement.removeAttribute(HTML_ACTIVE_ATTR);
       }
