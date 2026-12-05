@@ -471,22 +471,17 @@ html[${HTML_ACTIVE_ATTR}="1"] body.dark [data-ag-wp-sidebar="1"] {
   border-right-color: rgba(255, 255, 255, 0.10);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
 }
-/* 清除左侧栏内部所有容器/span/渐变遮罩（包括 Ctrl+1~9 后面的白块与未选中导航按钮的多余白框） */
+/* 清除左侧栏内部所有非选中/非悬停元素的底色、阴影、边框与毛玻璃（彻底消除未选中导航项多余白框及 Ctrl+1~9 白块） */
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] *:not([data-selected="true"]):not([aria-selected="true"]):not([aria-current="page"]):not(:hover):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn):not(kbd):not(svg):not(svg *):not(img):not(hr):not([data-ag-wp-keep-bg="1"]),
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, span, nav, section, ul, li, header):not([data-selected="true"]):not([aria-selected="true"]):not([aria-current="page"]):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn):not([data-ag-wp-keep-bg="1"]),
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, span, nav, section, ul, li, header, a, button)::before,
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, span, nav, section, ul, li, header, a, button)::after {
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] *::before,
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] *::after {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(a, button, [role="button"]):not([data-selected="true"]):not([aria-selected="true"]):not([aria-current="page"]):not(:hover):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn) {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
   border-color: transparent !important;
 }
 /* 悬停态改用轻柔通透的玻璃微光高光，杜绝生硬灰块 */
@@ -508,11 +503,6 @@ html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data
   background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 40%, transparent) !important;
   background-image: none !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38) !important;
-}
-/* 统一左侧栏顶部主导航按钮（新建对话/自动化任务/扩展插件/Token 统计）宽度一致对齐 */
-html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] [data-ag-wp-nav-item="1"] {
-  width: 100% !important;
-  box-sizing: border-box !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn {
   background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 24%, transparent) !important;
@@ -1001,17 +991,6 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         sideRoot.setAttribute('data-ag-wp-sidebar', '1');
         sideRoot.removeAttribute('data-ag-wp-clear');
         markChain(sideRoot.parentElement, 'data-ag-wp-clear');
-        // 统一左侧栏顶部几个主入口（新建对话 / 自动化任务 / 扩展插件 / Token 统计）宽度一致
-        const navTitleRe = /^(?:新建对话|New conversation|自动化任务|Automations|扩展插件|技能与自定义|Customizations|Token\s*统计|Token\s*Analytics)/i;
-        sideRoot.querySelectorAll('a, button').forEach((el) => {
-          const txt = (el.textContent || '').trim();
-          if (navTitleRe.test(txt)) {
-            const er = el.getBoundingClientRect();
-            if (er.top > 45 && er.top < 260 && er.height >= 24 && er.height <= 46) {
-              el.setAttribute('data-ag-wp-nav-item', '1');
-            }
-          }
-        });
       }
     });
   }
