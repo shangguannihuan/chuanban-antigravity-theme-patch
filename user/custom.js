@@ -467,23 +467,42 @@ html[${HTML_ACTIVE_ATTR}="1"] body.dark [data-ag-wp-sidebar="1"] {
   border-right-color: rgba(255, 255, 255, 0.10);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
 }
-/* 清除左侧栏内部所有按钮/分组/项目行自带的实心白底“纸条”，让整条侧栏成为一整块轻透毛玻璃 */
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, nav, section, ul, li, header, a, button):not([data-selected="true"]):not([aria-selected="true"]):not([data-active="true"]):not(:hover):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn):not([data-ag-wp-keep-bg="1"]) {
+/* 清除左侧栏内部所有容器/span/渐变遮罩（包括 Ctrl+1~9 后面的白块与 :hover 触发弹回的白底） */
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, span, nav, section, ul, li, header):not([data-selected="true"]):not([aria-selected="true"]):not([data-active="true"]):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn):not([data-ag-wp-keep-bg="1"]),
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, span, nav, section, ul, li, header)::before,
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, span, nav, section, ul, li, header)::after {
+  background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(button, a, [role="button"], .agy-sidebar-row, [data-testid="conversation-row-sidebar"]):hover:not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn) {
-  background-color: color-mix(in srgb, var(--foreground, #000000) 8%, transparent) !important;
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(a, button):not([data-selected="true"]):not([aria-selected="true"]):not([data-active="true"]):not(:hover):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn) {
+  background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is([data-selected="true"], [aria-selected="true"], [data-active="true"]) {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 36%, transparent) !important;
+/* 悬停态改用轻柔通透的玻璃微光高光，杜绝生硬灰块 */
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(button, a, [role="button"], .agy-sidebar-row, [data-testid="conversation-row-sidebar"], button[data-testid="project-header"]):hover:not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn) {
+  background: color-mix(in srgb, var(--card, var(--background, #ffffff)) 30%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 30%, transparent) !important;
   background-image: none !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.30) !important;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+html[${HTML_ACTIVE_ATTR}="1"][data-ag-theme-mode="dark"] [data-ag-wp-sidebar="1"] :is(button, a, [role="button"], .agy-sidebar-row, [data-testid="conversation-row-sidebar"], button[data-testid="project-header"]):hover:not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn),
+html[${HTML_ACTIVE_ATTR}="1"] body.dark [data-ag-wp-sidebar="1"] :is(button, a, [role="button"], .agy-sidebar-row, [data-testid="conversation-row-sidebar"], button[data-testid="project-header"]):hover:not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn) {
+  background: rgba(255, 255, 255, 0.09) !important;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is([data-selected="true"], [aria-selected="true"], [data-active="true"]) {
+  background: color-mix(in srgb, var(--card, var(--background, #ffffff)) 40%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 40%, transparent) !important;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn {
   background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 24%, transparent) !important;
@@ -491,11 +510,13 @@ html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn {
   box-shadow: none !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn:hover {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 42%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 38%, transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] kbd {
-  background-color: color-mix(in srgb, var(--foreground, #000000) 6%, transparent) !important;
-  border-color: color-mix(in srgb, var(--foreground, #000000) 10%, transparent) !important;
+  background: color-mix(in srgb, var(--card, var(--background, #ffffff)) 32%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 32%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow: none !important;
 }
 /* 最顶部系统菜单栏 + 聊天顶栏：清除内部实心白底，统一为无硬割裂线的通透渐隐毛玻璃 */
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) {
