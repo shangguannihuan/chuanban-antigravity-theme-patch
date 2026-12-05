@@ -543,6 +543,27 @@ html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data
   box-shadow: none !important;
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.72);
 }
+/* 清除顶栏及右上角副栏按钮（全屏/切换侧栏等）后面的实心白底块与左渐隐白边 */
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] :is(div, span, nav),
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] :is(div, span, nav)::before,
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] :is(div, span, nav)::after,
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar-child="1"],
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar-child="1"]::before,
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar-child="1"]::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is([data-ag-wp-topbar="1"], [data-ag-wp-topbar-child="1"]) button:not(:hover):not([aria-pressed="true"]):not([data-active="true"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is([data-ag-wp-topbar="1"], [data-ag-wp-topbar-child="1"]) button:hover {
+  background: color-mix(in srgb, var(--card, var(--background, #ffffff)) 34%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 34%, transparent) !important;
+}
 html[${HTML_ACTIVE_ATTR}="1"][data-ag-theme-mode="dark"] :is(.agy-titlebar, [data-ag-wp-menubar="1"], [data-ag-wp-topbar="1"]),
 html[${HTML_ACTIVE_ATTR}="1"] body.dark :is(.agy-titlebar, [data-ag-wp-menubar="1"], [data-ag-wp-topbar="1"]) {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
@@ -781,7 +802,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   function syncWallpaperClearAncestors(active) {
     if (!document.body) return;
     if (!active) {
-      for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-side-inner', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-menubar', 'data-ag-wp-menubar-child', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
+      for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-side-inner', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-topbar-child', 'data-ag-wp-menubar', 'data-ag-wp-menubar-child', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
         document.querySelectorAll(`[${attr}="1"]`).forEach((el) => el.removeAttribute(attr));
       }
       return;
@@ -834,12 +855,22 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
           el.setAttribute('data-ag-wp-menubar-child', '1');
         }
       }
-      // 检测顶部面包屑栏（位于聊天主区最顶部，高度 28~56px，宽度 > 300px）
-      if (r.width > 300 && r.height >= 28 && r.height <= 56 && r.top >= 20 && r.top <= 48 && r.left > 140) {
-        const hasTitleText = (el.textContent || '').trim().length > 0 && el.querySelectorAll('button').length >= 1;
-        if (hasTitleText && !el.closest('[data-ag-wp-topbar="1"]') && !el.querySelector('[data-ag-wp-topbar="1"]')) {
-          el.setAttribute('data-ag-wp-topbar', '1');
-          el.removeAttribute('data-ag-wp-clear');
+      // 检测顶部面包屑栏及右上角副栏操作按钮白底块（top 20~64px, height 20~56px）
+      if (r.height >= 20 && r.height <= 56 && r.top >= 20 && r.top <= 64 && r.left > 140) {
+        if (r.width > 300) {
+          const hasTitleText = (el.textContent || '').trim().length > 0 && el.querySelectorAll('button').length >= 1;
+          if (hasTitleText && !el.closest('[data-ag-wp-topbar="1"]') && !el.querySelector('[data-ag-wp-topbar="1"]')) {
+            el.setAttribute('data-ag-wp-topbar', '1');
+            el.removeAttribute('data-ag-wp-clear');
+          }
+        }
+        if (r.right >= window.innerWidth - 24 && r.width >= 24 && r.width <= 360) {
+          const cs = getComputedStyle(el);
+          const hasBg = (cs.backgroundColor && cs.backgroundColor !== 'transparent' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ||
+            (cs.backgroundImage && cs.backgroundImage !== 'none');
+          if (hasBg && el.getAttribute('data-ag-wp-topbar') !== '1') {
+            el.setAttribute('data-ag-wp-topbar-child', '1');
+          }
         }
       }
       // 检测输入框上方那条白色渐变淡出横杠（宽高比大、位于输入框上方或紧贴输入框附近）
