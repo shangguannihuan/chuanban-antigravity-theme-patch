@@ -630,7 +630,26 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     const mainAnchors = document.querySelectorAll(
       '[id="antigravity.agentSidePanelInputBox"], [data-markdown-root], main, .agy-inset-shell, .agy-home, .agy-titlebar'
     );
-    mainAnchors.forEach((a) => markChain(a.parentElement || a, 'data-ag-wp-clear'));
+    mainAnchors.forEach((a) => {
+      const start = a.id === 'antigravity.agentSidePanelInputBox' || a.hasAttribute('data-markdown-root')
+        ? a.parentElement
+        : a;
+      if (start) markChain(start, 'data-ag-wp-clear');
+    });
+
+    // 探测所有占满主区域的实色背景容器（如圆角白色对话主面板），跳过弹窗、输入框与代码块
+    const minW = Math.max(320, window.innerWidth * 0.42);
+    const minH = Math.max(240, window.innerHeight * 0.42);
+    const candidates = document.querySelectorAll('div, main, section');
+    for (const el of candidates) {
+      if (skipEl(el) || el.getAttribute('data-ag-wp-clear') === '1' || el.getAttribute('data-ag-wp-sidebar') === '1') continue;
+      if (el.closest('[role="dialog"], [role="menu"], [role="listbox"], .surface-composer-card, pre, code')) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < minW || rect.height < minH) continue;
+      const bg = getComputedStyle(el).backgroundColor;
+      if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') continue;
+      el.setAttribute('data-ag-wp-clear', '1');
+    }
 
     const sidebarAnchors = document.querySelectorAll(
       '[data-testid="conversation-list-sidebar"], [data-testid="settings-button"]'
