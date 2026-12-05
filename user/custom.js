@@ -504,6 +504,23 @@ html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data
   background-image: none !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38) !important;
 }
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] [data-ag-wp-nav-row="1"] {
+  display: flex !important;
+  align-items: center !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] [data-ag-wp-nav-kebab="1"] {
+  align-self: center !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] [data-ag-wp-nav-kebab-abs="1"] {
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+}
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn {
   background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 24%, transparent) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
@@ -806,7 +823,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   function syncWallpaperClearAncestors(active) {
     if (!document.body) return;
     if (!active) {
-      for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-side-inner', 'data-ag-wp-nav-item', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-topbar-child', 'data-ag-wp-menubar', 'data-ag-wp-menubar-child', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
+      for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-side-inner', 'data-ag-wp-nav-item', 'data-ag-wp-nav-row', 'data-ag-wp-nav-kebab', 'data-ag-wp-nav-kebab-abs', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-topbar-child', 'data-ag-wp-menubar', 'data-ag-wp-menubar-child', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
         document.querySelectorAll(`[${attr}="1"]`).forEach((el) => el.removeAttribute(attr));
       }
       return;
@@ -991,6 +1008,30 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         sideRoot.setAttribute('data-ag-wp-sidebar', '1');
         sideRoot.removeAttribute('data-ag-wp-clear');
         markChain(sideRoot.parentElement, 'data-ag-wp-clear');
+        // 垂直居中对齐「扩展插件 / Token 统计」右侧的 ⋮ 更多操作按钮
+        const kebabNavRe = /^(?:扩展插件|技能与自定义|Customizations|Token\s*统计|Token\s*Analytics)/i;
+        sideRoot.querySelectorAll('a, button').forEach((el) => {
+          const txt = (el.textContent || '').trim();
+          if (!kebabNavRe.test(txt)) return;
+          const er = el.getBoundingClientRect();
+          if (er.top < 45 || er.top > 280 || er.height < 22 || er.height > 48) return;
+          const row = el.parentElement;
+          if (!row || row === sideRoot) return;
+          const rowBtns = row.querySelectorAll('button');
+          if (rowBtns.length >= 2 || (el.tagName === 'A' && rowBtns.length >= 1)) {
+            row.setAttribute('data-ag-wp-nav-row', '1');
+            rowBtns.forEach((b) => {
+              if (b === el) return;
+              const br = b.getBoundingClientRect();
+              if (br.width > 0 && br.width <= 36) {
+                b.setAttribute('data-ag-wp-nav-kebab', '1');
+                if (getComputedStyle(b).position === 'absolute') {
+                  b.setAttribute('data-ag-wp-nav-kebab-abs', '1');
+                }
+              }
+            });
+          }
+        });
       }
     });
   }
