@@ -273,3 +273,657 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
     });
   }
 })();
+
+/* 自定义全界面背景图片：在「外观界面 → 主题模式」胶囊末尾新增图片图标，支持上传/拖拽/调节与 IndexedDB 持久化 */
+(() => {
+  const STYLE_ID = 'ag-user-wallpaper-style';
+  const LAYER_ID = 'ag-user-wallpaper-layer';
+  const BTN_ATTR = 'data-ag-user-wp-btn';
+  const PANEL_ATTR = 'data-ag-user-wp-panel';
+  const HTML_ACTIVE_ATTR = 'data-ag-user-wp';
+  const PREFS_KEY = 'ag_user_wallpaper_prefs_v1';
+  const DB_NAME = 'ag_user_wallpaper_db';
+  const DB_STORE = 'images';
+  const DB_KEY = 'active';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const DEFAULT_PREFS = {
+    enabled: false,
+    overlayOpacity: 48,
+    blurPx: 0,
+    surfaceAlpha: 30,
+    fileName: ''
+  };
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return { ...DEFAULT_PREFS };
+      const parsed = JSON.parse(raw);
+      return {
+        enabled: Boolean(parsed.enabled),
+        overlayOpacity: Number.isFinite(Number(parsed.overlayOpacity)) ? Math.min(92, Math.max(0, Number(parsed.overlayOpacity))) : DEFAULT_PREFS.overlayOpacity,
+        blurPx: Number.isFinite(Number(parsed.blurPx)) ? Math.min(24, Math.max(0, Number(parsed.blurPx))) : DEFAULT_PREFS.blurPx,
+        surfaceAlpha: Number.isFinite(Number(parsed.surfaceAlpha)) ? Math.min(88, Math.max(0, Number(parsed.surfaceAlpha))) : DEFAULT_PREFS.surfaceAlpha,
+        fileName: typeof parsed.fileName === 'string' ? parsed.fileName : ''
+      };
+    } catch {
+      return { ...DEFAULT_PREFS };
+    }
+  }
+
+  let prefs = loadPrefs();
+  let currentObjectUrl = null;
+  let hasStoredBlob = false;
+  let panelExpanded = false;
+  let disposed = false;
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {}
+  }
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  async function idbGetImage() {
+    try {
+      const db = await openDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(DB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  async function idbSetImage(blob) {
+    const db = await openDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      const req = tx.objectStore(DB_STORE).put(blob, DB_KEY);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbDeleteImage() {
+    try {
+      const db = await openDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        const req = tx.objectStore(DB_STORE).delete(DB_KEY);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } catch {}
+  }
+
+  let styleEl = document.getElementById(STYLE_ID);
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = STYLE_ID;
+    (document.head || document.documentElement).appendChild(styleEl);
+  }
+  styleEl.textContent = `
+#${LAYER_ID} {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  display: none;
+}
+html[${HTML_ACTIVE_ATTR}="1"] #${LAYER_ID} {
+  display: block !important;
+}
+body[data-has-browser-hole="true"] #${LAYER_ID},
+body[data-has-drawer-browser-hole="true"] #${LAYER_ID},
+body[data-has-three-layer-browser-hole="true"] #${LAYER_ID} {
+  display: none !important;
+}
+#${LAYER_ID} .ag-user-wp-img {
+  position: absolute;
+  inset: -20px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(var(--ag-user-wp-blur, 0px));
+  transform: scale(var(--ag-user-wp-scale, 1));
+  transition: filter 120ms ease;
+}
+#${LAYER_ID} .ag-user-wp-veil {
+  position: absolute;
+  inset: 0;
+  background-color: var(--background, #ffffff);
+  opacity: var(--ag-user-wp-veil, 0.48);
+  transition: opacity 120ms ease;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]),
+html[${HTML_ACTIVE_ATTR}="1"] body[data-agy-font]:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) {
+  background-color: transparent !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] #root {
+  position: relative;
+  z-index: 1;
+  background-color: transparent !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, .agy-inset-shell, main, .agy-home, .agy-titlebar):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor) {
+  background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 30%), transparent) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 42%), transparent) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] .surface-composer-card {
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 78%, transparent) !important;
+  backdrop-filter: blur(10px);
+}
+button[${BTN_ATTR}="1"] {
+  order: 99 !important;
+  position: relative;
+}
+button[${BTN_ATTR}="1"][data-wp-active="1"] {
+  background-color: var(--background, #ffffff) !important;
+  color: var(--primary, var(--foreground)) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 1px color-mix(in srgb, var(--primary, currentColor) 32%, transparent) !important;
+}
+div[${PANEL_ATTR}="1"] {
+  padding: 12px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 80%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--foreground);
+}
+div[${PANEL_ATTR}="1"].ag-wp-dragover {
+  outline: 1.5px dashed var(--primary, #3b82f6);
+  outline-offset: -4px;
+  background-color: color-mix(in srgb, var(--primary, #3b82f6) 6%, transparent);
+}
+div[${PANEL_ATTR}="1"] .ag-wp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-thumb {
+  width: 44px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.3)) 90%, transparent);
+  background-color: color-mix(in srgb, var(--muted, rgba(128,128,128,0.12)) 70%, transparent);
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-title {
+  font-weight: 500;
+  line-height: 1.3;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-sub {
+  font-size: 11px;
+  opacity: 0.68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.3)) 95%, transparent);
+  background: var(--card, var(--background, transparent));
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-btn:hover {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+div[${PANEL_ATTR}="1"] .ag-wp-btn.ag-wp-btn-primary {
+  background: var(--primary, #2563eb);
+  color: var(--primary-foreground, #ffffff);
+  border-color: transparent;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-btn.ag-wp-btn-primary:hover {
+  opacity: 0.9;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+div[${PANEL_ATTR}="1"] .ag-wp-slider-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  opacity: 0.82;
+}
+div[${PANEL_ATTR}="1"] input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary, #2563eb);
+  cursor: pointer;
+  margin: 0;
+}
+`;
+
+  function ensureLayer() {
+    let layer = document.getElementById(LAYER_ID);
+    if (!layer && document.body) {
+      layer = document.createElement('div');
+      layer.id = LAYER_ID;
+      layer.setAttribute('aria-hidden', 'true');
+      const imgDiv = document.createElement('div');
+      imgDiv.className = 'ag-user-wp-img';
+      const veilDiv = document.createElement('div');
+      veilDiv.className = 'ag-user-wp-veil';
+      layer.appendChild(imgDiv);
+      layer.appendChild(veilDiv);
+      document.body.insertBefore(layer, document.body.firstChild);
+    }
+    return layer;
+  }
+
+  function applyWallpaperVisuals() {
+    if (disposed) return;
+    const layer = ensureLayer();
+    const active = Boolean(prefs.enabled && currentObjectUrl);
+    if (document.documentElement) {
+      if (active) {
+        document.documentElement.setAttribute(HTML_ACTIVE_ATTR, '1');
+      } else {
+        document.documentElement.removeAttribute(HTML_ACTIVE_ATTR);
+      }
+      document.documentElement.style.setProperty('--ag-user-wp-veil', String((prefs.overlayOpacity / 100).toFixed(2)));
+      document.documentElement.style.setProperty('--ag-user-wp-blur', `${prefs.blurPx}px`);
+      document.documentElement.style.setProperty('--ag-user-wp-scale', prefs.blurPx > 0 ? '1.04' : '1');
+      document.documentElement.style.setProperty('--ag-user-wp-surface', `${prefs.surfaceAlpha}%`);
+      document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(92, prefs.surfaceAlpha + 12)}%`);
+    }
+    if (layer) {
+      const imgDiv = layer.querySelector('.ag-user-wp-img');
+      if (imgDiv) {
+        imgDiv.style.backgroundImage = active ? `url("${currentObjectUrl}")` : 'none';
+      }
+    }
+    syncSettingsUiState();
+  }
+
+  async function handleFileSelected(file) {
+    if (!file || !String(file.type || '').startsWith('image/')) return;
+    try {
+      await idbSetImage(file);
+      if (currentObjectUrl) {
+        try { URL.revokeObjectURL(currentObjectUrl); } catch {}
+      }
+      currentObjectUrl = URL.createObjectURL(file);
+      hasStoredBlob = true;
+      prefs.enabled = true;
+      prefs.fileName = file.name || '自定义背景图';
+      panelExpanded = true;
+      savePrefs();
+      applyWallpaperVisuals();
+    } catch (err) {
+      console.error('[User Wallpaper] Failed to save image:', err);
+    }
+  }
+
+  async function clearWallpaper() {
+    await idbDeleteImage();
+    if (currentObjectUrl) {
+      try { URL.revokeObjectURL(currentObjectUrl); } catch {}
+      currentObjectUrl = null;
+    }
+    hasStoredBlob = false;
+    prefs.enabled = false;
+    prefs.fileName = '';
+    savePrefs();
+    applyWallpaperVisuals();
+  }
+
+  let hiddenFileInput = null;
+  function triggerFilePicker() {
+    if (!hiddenFileInput) {
+      hiddenFileInput = document.createElement('input');
+      hiddenFileInput.type = 'file';
+      hiddenFileInput.accept = 'image/*';
+      hiddenFileInput.style.display = 'none';
+      hiddenFileInput.addEventListener('change', () => {
+        const f = hiddenFileInput.files && hiddenFileInput.files[0];
+        if (f) void handleFileSelected(f);
+        hiddenFileInput.value = '';
+      });
+      (document.body || document.documentElement).appendChild(hiddenFileInput);
+    }
+    hiddenFileInput.click();
+  }
+
+  function buildWallpaperIconSvg() {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('xmlns', SVG_NS);
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const rect = document.createElementNS(SVG_NS, 'rect');
+    rect.setAttribute('x', '3');
+    rect.setAttribute('y', '4');
+    rect.setAttribute('width', '18');
+    rect.setAttribute('height', '16');
+    rect.setAttribute('rx', '2.5');
+    rect.setAttribute('stroke', 'currentColor');
+    rect.setAttribute('stroke-width', '1.8');
+
+    const sun = document.createElementNS(SVG_NS, 'circle');
+    sun.setAttribute('cx', '8.75');
+    sun.setAttribute('cy', '9.25');
+    sun.setAttribute('r', '1.5');
+    sun.setAttribute('fill', 'currentColor');
+
+    const mtn = document.createElementNS(SVG_NS, 'path');
+    mtn.setAttribute('d', 'M4.5 17.5l4.8-4.8a1.2 1.2 0 0 1 1.7 0l2.2 2.2 2.3-2.3a1.2 1.2 0 0 1 1.7 0l2.3 2.4');
+    mtn.setAttribute('stroke', 'currentColor');
+    mtn.setAttribute('stroke-width', '1.75');
+    mtn.setAttribute('stroke-linecap', 'round');
+    mtn.setAttribute('stroke-linejoin', 'round');
+
+    svg.appendChild(rect);
+    svg.appendChild(sun);
+    svg.appendChild(mtn);
+    return svg;
+  }
+
+  function buildSliderRow(label, min, max, value, unit, onInput) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ag-wp-slider-item';
+    const top = document.createElement('div');
+    top.className = 'ag-wp-slider-top';
+    const lbl = document.createElement('span');
+    lbl.textContent = label;
+    const valSpan = document.createElement('span');
+    valSpan.textContent = `${value}${unit}`;
+    top.appendChild(lbl);
+    top.appendChild(valSpan);
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = String(min);
+    input.max = String(max);
+    input.value = String(value);
+    input.addEventListener('input', () => {
+      const n = Number(input.value);
+      valSpan.textContent = `${n}${unit}`;
+      onInput(n);
+    });
+    wrap.appendChild(top);
+    wrap.appendChild(input);
+    return { wrap, input, valSpan };
+  }
+
+  function syncSettingsUiState() {
+    const btn = document.querySelector(`button[${BTN_ATTR}="1"]`);
+    if (btn) {
+      const isActive = Boolean(prefs.enabled && currentObjectUrl);
+      btn.setAttribute('data-wp-active', isActive ? '1' : '0');
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    }
+    const panel = document.querySelector(`div[${PANEL_ATTR}="1"]`);
+    if (panel) {
+      panel.style.display = panelExpanded ? 'flex' : 'none';
+      const thumb = panel.querySelector('.ag-wp-thumb');
+      if (thumb) {
+        thumb.style.backgroundImage = currentObjectUrl ? `url("${currentObjectUrl}")` : 'none';
+      }
+      const sub = panel.querySelector('.ag-wp-sub');
+      if (sub) {
+        sub.textContent = hasStoredBlob
+          ? `${prefs.fileName || '已上传图片'}${prefs.enabled ? ' · 已启用' : ' · 已暂停'}`
+          : '点击「上传图片」或将图片拖到此处';
+      }
+      const toggleBtn = panel.querySelector('[data-wp-toggle="1"]');
+      if (toggleBtn) {
+        toggleBtn.style.display = hasStoredBlob ? 'inline-flex' : 'none';
+        toggleBtn.textContent = prefs.enabled ? '暂停背景' : '启用背景';
+      }
+      const clearBtn = panel.querySelector('[data-wp-clear="1"]');
+      if (clearBtn) {
+        clearBtn.style.display = hasStoredBlob ? 'inline-flex' : 'none';
+      }
+    }
+  }
+
+  function ensureSettingsControls() {
+    if (disposed) return;
+    const warmBtn = document.querySelector('button[data-ag-warm-night-btn="1"]');
+    if (!warmBtn || !warmBtn.parentElement) return;
+    const group = warmBtn.parentElement;
+
+    let wpBtn = group.querySelector(`button[${BTN_ATTR}="1"]`);
+    if (!wpBtn) {
+      wpBtn = document.createElement('button');
+      wpBtn.type = 'button';
+      wpBtn.setAttribute(BTN_ATTR, '1');
+      wpBtn.setAttribute('data-ag-plugin-ui', '1');
+      wpBtn.setAttribute('aria-label', '自定义背景图片');
+      wpBtn.title = '自定义背景图片（点击上传/调节）';
+      wpBtn.className = warmBtn.className;
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'shrink-0 flex items-center';
+      iconWrap.appendChild(buildWallpaperIconSvg());
+      wpBtn.appendChild(iconWrap);
+
+      wpBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!hasStoredBlob) {
+          panelExpanded = true;
+          syncSettingsUiState();
+          triggerFilePicker();
+          return;
+        }
+        if (!prefs.enabled) {
+          prefs.enabled = true;
+          panelExpanded = true;
+          savePrefs();
+          applyWallpaperVisuals();
+          return;
+        }
+        panelExpanded = !panelExpanded;
+        syncSettingsUiState();
+      });
+
+      group.appendChild(wpBtn);
+    }
+
+    const themeRow = group.closest('.agy-card > div');
+    const card = themeRow ? themeRow.parentElement : null;
+    if (card && !card.querySelector(`div[${PANEL_ATTR}="1"]`)) {
+      const panel = document.createElement('div');
+      panel.setAttribute(PANEL_ATTR, '1');
+      panel.setAttribute('data-ag-plugin-ui', '1');
+
+      const head = document.createElement('div');
+      head.className = 'ag-wp-head';
+
+      const previewWrap = document.createElement('div');
+      previewWrap.className = 'ag-wp-preview-wrap';
+      const thumb = document.createElement('div');
+      thumb.className = 'ag-wp-thumb';
+      const meta = document.createElement('div');
+      meta.className = 'ag-wp-meta';
+      const title = document.createElement('div');
+      title.className = 'ag-wp-title';
+      title.textContent = '自定义背景图片';
+      const sub = document.createElement('div');
+      sub.className = 'ag-wp-sub';
+      meta.appendChild(title);
+      meta.appendChild(sub);
+      previewWrap.appendChild(thumb);
+      previewWrap.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'ag-wp-actions';
+
+      const uploadBtn = document.createElement('button');
+      uploadBtn.type = 'button';
+      uploadBtn.className = 'ag-wp-btn ag-wp-btn-primary';
+      uploadBtn.textContent = '上传图片';
+      uploadBtn.addEventListener('click', () => triggerFilePicker());
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'ag-wp-btn';
+      toggleBtn.setAttribute('data-wp-toggle', '1');
+      toggleBtn.addEventListener('click', () => {
+        prefs.enabled = !prefs.enabled;
+        savePrefs();
+        applyWallpaperVisuals();
+      });
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'ag-wp-btn';
+      clearBtn.setAttribute('data-wp-clear', '1');
+      clearBtn.textContent = '清除';
+      clearBtn.addEventListener('click', () => {
+        void clearWallpaper();
+      });
+
+      actions.appendChild(uploadBtn);
+      actions.appendChild(toggleBtn);
+      actions.appendChild(clearBtn);
+      head.appendChild(previewWrap);
+      head.appendChild(actions);
+
+      const sliders = document.createElement('div');
+      sliders.className = 'ag-wp-sliders';
+      const sOverlay = buildSliderRow('遮罩浓度', 0, 92, prefs.overlayOpacity, '%', (n) => {
+        prefs.overlayOpacity = n;
+        savePrefs();
+        applyWallpaperVisuals();
+      });
+      const sBlur = buildSliderRow('背景模糊', 0, 24, prefs.blurPx, 'px', (n) => {
+        prefs.blurPx = n;
+        savePrefs();
+        applyWallpaperVisuals();
+      });
+      const sSurface = buildSliderRow('底色浓度', 0, 88, prefs.surfaceAlpha, '%', (n) => {
+        prefs.surfaceAlpha = n;
+        savePrefs();
+        applyWallpaperVisuals();
+      });
+      sliders.appendChild(sOverlay.wrap);
+      sliders.appendChild(sBlur.wrap);
+      sliders.appendChild(sSurface.wrap);
+
+      panel.appendChild(head);
+      panel.appendChild(sliders);
+
+      panel.addEventListener('dragover', (ev) => {
+        ev.preventDefault();
+        panel.classList.add('ag-wp-dragover');
+      });
+      panel.addEventListener('dragleave', () => {
+        panel.classList.remove('ag-wp-dragover');
+      });
+      panel.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        panel.classList.remove('ag-wp-dragover');
+        const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) void handleFileSelected(f);
+      });
+
+      if (themeRow.nextSibling) {
+        card.insertBefore(panel, themeRow.nextSibling);
+      } else {
+        card.appendChild(panel);
+      }
+    }
+
+    syncSettingsUiState();
+  }
+
+  void (async () => {
+    const savedBlob = await idbGetImage();
+    if (disposed) return;
+    if (savedBlob instanceof Blob) {
+      currentObjectUrl = URL.createObjectURL(savedBlob);
+      hasStoredBlob = true;
+    }
+    applyWallpaperVisuals();
+  })();
+
+  ensureSettingsControls();
+  const settingsTimer = setInterval(ensureSettingsControls, 800);
+
+  if (ctx && typeof ctx.onCleanup === 'function') {
+    ctx.onCleanup(() => {
+      disposed = true;
+      clearInterval(settingsTimer);
+      if (currentObjectUrl) {
+        try { URL.revokeObjectURL(currentObjectUrl); } catch {}
+        currentObjectUrl = null;
+      }
+      if (document.documentElement) {
+        document.documentElement.removeAttribute(HTML_ACTIVE_ATTR);
+      }
+      document.getElementById(LAYER_ID)?.remove();
+      document.getElementById(STYLE_ID)?.remove();
+      hiddenFileInput?.remove();
+      document.querySelectorAll(`button[${BTN_ATTR}="1"], div[${PANEL_ATTR}="1"]`).forEach((el) => el.remove());
+    });
+  }
+})();
