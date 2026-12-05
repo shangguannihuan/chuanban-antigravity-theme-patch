@@ -855,8 +855,8 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
           el.setAttribute('data-ag-wp-menubar-child', '1');
         }
       }
-      // 检测顶部面包屑栏及右上角副栏操作按钮白底块（top 20~64px, height 20~56px）
-      if (r.height >= 20 && r.height <= 56 && r.top >= 20 && r.top <= 64 && r.left > 140) {
+      // 检测顶部面包屑栏及右上角副栏操作按钮白底块与左渐隐白边（top 18~68px, height 14~56px）
+      if (r.height >= 14 && r.height <= 56 && r.top >= 18 && r.top <= 68 && r.left > 140) {
         if (r.width > 300) {
           const hasTitleText = (el.textContent || '').trim().length > 0 && el.querySelectorAll('button').length >= 1;
           if (hasTitleText && !el.closest('[data-ag-wp-topbar="1"]') && !el.querySelector('[data-ag-wp-topbar="1"]')) {
@@ -864,13 +864,15 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
             el.removeAttribute('data-ag-wp-clear');
           }
         }
-        if (r.right >= window.innerWidth - 24 && r.width >= 24 && r.width <= 360) {
-          const cs = getComputedStyle(el);
-          const hasBg = (cs.backgroundColor && cs.backgroundColor !== 'transparent' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ||
-            (cs.backgroundImage && cs.backgroundImage !== 'none');
-          if (hasBg && el.getAttribute('data-ag-wp-topbar') !== '1') {
-            el.setAttribute('data-ag-wp-topbar-child', '1');
-          }
+        const cs = getComputedStyle(el);
+        const hasGrad = Boolean(cs.backgroundImage && cs.backgroundImage.includes('gradient'));
+        const hasBg = (cs.backgroundColor && cs.backgroundColor !== 'transparent' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') || hasGrad;
+        if (
+          hasBg &&
+          el.getAttribute('data-ag-wp-topbar') !== '1' &&
+          (hasGrad || (r.right >= window.innerWidth - 160 && r.width >= 6 && r.width <= 360))
+        ) {
+          el.setAttribute('data-ag-wp-topbar-child', '1');
         }
       }
       // 检测输入框上方那条白色渐变淡出横杠（宽高比大、位于输入框上方或紧贴输入框附近）
