@@ -105,6 +105,7 @@ button[aria-label*="隐藏飘雪"],
     (document.head || document.documentElement).appendChild(styleEl);
   }
   styleEl.textContent = `
+#ag-quota-tooltip,
 html body #ag-quota-tooltip,
 html body #ag-quota-tooltip[data-open="1"],
 html body #ag-quota-tooltip[data-open="1"][data-visible="1"] {
@@ -112,6 +113,10 @@ html body #ag-quota-tooltip[data-open="1"][data-visible="1"] {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
+}
+/* 修复无权限选择器时，输入框底栏右侧 tok/s、麦克风与发送按钮塌到左侧的问题 */
+html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="antigravity.agentSidePanelInputBox"])[data-ag-pill-visible="1"] div[data-ag-row-mode] > div:last-child > :is(#ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill]) {
+  margin-left: auto !important;
 }
 #ag-sidebar-quota-wrap:not([data-compact="1"]) #ag-sidebar-quota-btn {
   display: flex !important;
