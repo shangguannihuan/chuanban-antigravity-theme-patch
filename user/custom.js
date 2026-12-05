@@ -806,17 +806,17 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       const r = el.getBoundingClientRect();
       // 检测最顶部全宽菜单栏（top <= 4, 高度 22~40px, 宽度 > 视口 60%）并清理内部实色子块
       if (r.top <= 4 && r.height >= 22 && r.height <= 40 && r.width >= window.innerWidth * 0.6) {
-        if (!el.closest('[data-ag-wp-menubar="1"]')) {
+        if (!el.closest('[data-ag-wp-menubar="1"]') && !el.querySelector('[data-ag-wp-menubar="1"]')) {
           el.setAttribute('data-ag-wp-menubar', '1');
           el.removeAttribute('data-ag-wp-clear');
-        } else {
+        } else if (el.getAttribute('data-ag-wp-menubar') !== '1') {
           el.setAttribute('data-ag-wp-menubar-child', '1');
         }
       }
       // 检测顶部面包屑栏（位于聊天主区最顶部，高度 28~56px，宽度 > 300px）
       if (r.width > 300 && r.height >= 28 && r.height <= 56 && r.top >= 20 && r.top <= 48 && r.left > 140) {
         const hasTitleText = (el.textContent || '').trim().length > 0 && el.querySelectorAll('button').length >= 1;
-        if (hasTitleText && !el.closest('[data-ag-wp-topbar="1"]')) {
+        if (hasTitleText && !el.closest('[data-ag-wp-topbar="1"]') && !el.querySelector('[data-ag-wp-topbar="1"]')) {
           el.setAttribute('data-ag-wp-topbar', '1');
           el.removeAttribute('data-ag-wp-clear');
         }
@@ -874,7 +874,12 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       });
       const actionBarDivs = [];
       chatContainer.querySelectorAll('div').forEach((div) => {
-        if (skipEl(div) || div.closest('[data-markdown-root], .surface-composer-card, [data-ag-wp-topbar="1"], [data-ag-wp-card-sm="1"], [data-ag-wp-pill="1"], [role="dialog"], [role="menu"]')) return;
+        if (
+          skipEl(div) ||
+          div.getAttribute('data-ag-wp-pill') === '1' ||
+          div.closest('[data-markdown-root], .surface-composer-card, [data-ag-wp-topbar="1"], [data-ag-wp-card-sm="1"], [data-ag-wp-pill="1"], [role="dialog"], [role="menu"]') ||
+          div.querySelector('[data-ag-wp-pill="1"]')
+        ) return;
         const r = div.getBoundingClientRect();
         if (r.height < 18 || r.height > 44 || r.width < 60 || r.width > 960) return;
         const txt = (div.textContent || '').trim();
@@ -884,10 +889,10 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
           actionBarDivs.push(div);
         }
       });
-      // 只给最内层满足条件的反馈操作栏加胶囊，避免嵌套双层
+      // 只给最内层满足条件的反馈操作栏加单层胶囊，彻底杜绝周期巡检套娃
       for (const div of actionBarDivs) {
         const hasChildMatch = actionBarDivs.some((other) => other !== div && div.contains(other));
-        if (!hasChildMatch && !div.closest('[data-ag-wp-pill="1"]')) {
+        if (!hasChildMatch && !div.closest('[data-ag-wp-pill="1"]') && !div.querySelector('[data-ag-wp-pill="1"]')) {
           div.setAttribute('data-ag-wp-pill', '1');
         }
       }
