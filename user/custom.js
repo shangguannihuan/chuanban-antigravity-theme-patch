@@ -1008,28 +1008,36 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         sideRoot.setAttribute('data-ag-wp-sidebar', '1');
         sideRoot.removeAttribute('data-ag-wp-clear');
         markChain(sideRoot.parentElement, 'data-ag-wp-clear');
-        // 垂直居中对齐「扩展插件 / Token 统计」右侧的 ⋮ 更多操作按钮
+        // 垂直居中对齐「扩展插件 / Token 统计」右侧的 ⋮ 更多操作按钮（兼容 <div role="button"> 与两层父容器）
         const kebabNavRe = /^(?:扩展插件|技能与自定义|Customizations|Token\s*统计|Token\s*Analytics)/i;
-        sideRoot.querySelectorAll('a, button').forEach((el) => {
+        sideRoot.querySelectorAll('a, button, [role="button"]').forEach((el) => {
           const txt = (el.textContent || '').trim();
           if (!kebabNavRe.test(txt)) return;
           const er = el.getBoundingClientRect();
-          if (er.top < 45 || er.top > 280 || er.height < 22 || er.height > 48) return;
-          const row = el.parentElement;
-          if (!row || row === sideRoot) return;
-          const rowBtns = row.querySelectorAll('button');
-          if (rowBtns.length >= 2 || (el.tagName === 'A' && rowBtns.length >= 1)) {
-            row.setAttribute('data-ag-wp-nav-row', '1');
-            rowBtns.forEach((b) => {
-              if (b === el) return;
-              const br = b.getBoundingClientRect();
-              if (br.width > 0 && br.width <= 36) {
-                b.setAttribute('data-ag-wp-nav-kebab', '1');
-                if (getComputedStyle(b).position === 'absolute') {
-                  b.setAttribute('data-ag-wp-nav-kebab-abs', '1');
-                }
+          if (er.top < 45 || er.top > 280 || er.height < 20 || er.height > 52) return;
+          let row = el.parentElement;
+          for (let up = 0; up < 3 && row && row !== sideRoot; up++) {
+            const rr = row.getBoundingClientRect();
+            if (rr.height >= 24 && rr.height <= 56) {
+              const otherBtns = Array.from(row.querySelectorAll('button, [role="button"]')).filter(
+                (b) => b !== el && !el.contains(b) && !b.contains(el)
+              );
+              if (otherBtns.length > 0) {
+                row.setAttribute('data-ag-wp-nav-row', '1');
+                otherBtns.forEach((b) => {
+                  b.setAttribute('data-ag-wp-nav-kebab', '1');
+                  const bp = getComputedStyle(b).position;
+                  const pp = b.parentElement && b.parentElement !== row ? getComputedStyle(b.parentElement).position : '';
+                  if (bp === 'absolute') {
+                    b.setAttribute('data-ag-wp-nav-kebab-abs', '1');
+                  } else if (pp === 'absolute' && b.parentElement) {
+                    b.parentElement.setAttribute('data-ag-wp-nav-kebab-abs', '1');
+                  }
+                });
+                break;
               }
-            });
+            }
+            row = row.parentElement;
           }
         });
       }
