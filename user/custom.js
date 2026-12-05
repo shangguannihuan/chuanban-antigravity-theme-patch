@@ -457,21 +457,46 @@ html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"]::after {
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"],
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
   background-color: color-mix(in srgb, var(--sidebar, var(--background, #f6f6f7)) var(--ag-user-wp-sidebar, 62%), transparent) !important;
-  backdrop-filter: blur(16px) saturate(1.18);
-  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+  backdrop-filter: blur(20px) saturate(1.22);
+  -webkit-backdrop-filter: blur(20px) saturate(1.22);
+  border-right: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 48%, transparent);
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] [data-ag-wp-clear="1"],
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] [data-ag-wp-side-inner="1"] {
+/* 清除左侧栏内部所有按钮/分组/项目行自带的实心白底“纸条”，让整条侧栏成为一整块无缝毛玻璃 */
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, nav, section, ul, li, header, a, button):not([data-selected="true"]):not([aria-selected="true"]):not([data-active="true"]):not(:hover):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn):not([data-ag-wp-keep-bg="1"]) {
   background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(button, a, [role="button"], .agy-sidebar-row, [data-testid="conversation-row-sidebar"]):hover:not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn) {
+  background-color: color-mix(in srgb, var(--foreground, #000000) 7%, transparent) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is([data-selected="true"], [aria-selected="true"], [data-active="true"]) {
+  background-color: color-mix(in srgb, var(--foreground, #000000) 11%, transparent) !important;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground, #000000) 7%, transparent) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn {
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 58%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 48%, transparent) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn:hover {
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 74%, transparent) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] kbd {
+  background-color: color-mix(in srgb, var(--foreground, #000000) 6%, transparent) !important;
+  border-color: color-mix(in srgb, var(--foreground, #000000) 10%, transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) .agy-titlebar,
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] {
   background-color: color-mix(in srgb, var(--background, #ffffff) 62%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(1.18);
-  -webkit-backdrop-filter: blur(16px) saturate(1.18);
-  border-bottom: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.18)) 50%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.18)) 48%, transparent);
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor):not([data-ag-wp-topbar="1"]) {
   background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 12%), transparent) !important;
@@ -807,31 +832,27 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       el.setAttribute('data-ag-wp-clear', '1');
     }
 
-    // 4. 左侧栏统一为整块均匀柔和毛玻璃（清除内部列表容器的多余白底块）
+    // 4. 左侧栏统一为整块无缝毛玻璃（标记最外层完整侧栏容器）
     const sidebarAnchors = document.querySelectorAll(
       '[data-testid="conversation-list-sidebar"], [data-testid="settings-button"]'
     );
     sidebarAnchors.forEach((a) => {
-      const sideRoot = a.closest('aside, .bg-sidebar, [data-testid="conversation-list-sidebar"]') || a.parentElement;
+      let sideRoot = a.closest('aside, .bg-sidebar, [data-testid="conversation-list-sidebar"]') || a.parentElement;
+      // 向上找全高侧栏外壳（宽 160~420px、高占视口 > 70%），把顶部工具栏、列表和底部设置归为同一块毛玻璃
+      let cur = sideRoot;
+      for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+        const sr = cur.getBoundingClientRect();
+        if (sr.left <= 8 && sr.width >= 160 && sr.width <= 420 && sr.height >= window.innerHeight * 0.7) {
+          sideRoot = cur;
+        } else if (sr.width > 420) {
+          break;
+        }
+        cur = cur.parentElement;
+      }
       if (sideRoot && !skipEl(sideRoot)) {
         sideRoot.setAttribute('data-ag-wp-sidebar', '1');
+        sideRoot.removeAttribute('data-ag-wp-clear');
         markChain(sideRoot.parentElement, 'data-ag-wp-clear');
-        sideRoot.querySelectorAll('div, nav, section, ul').forEach((inner) => {
-          if (
-            skipEl(inner) ||
-            inner.closest('#ag-sidebar-quota-wrap, [data-selected="true"], [aria-selected="true"], button') ||
-            inner.matches?.('button, [role="button"], [data-selected="true"], [aria-selected="true"], .agy-sidebar-row')
-          ) {
-            return;
-          }
-          const ir = inner.getBoundingClientRect();
-          if (ir.width > 120 && ir.height > 80) {
-            const bg = getComputedStyle(inner).backgroundColor;
-            if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
-              inner.setAttribute('data-ag-wp-side-inner', '1');
-            }
-          }
-        });
       }
     });
   }
