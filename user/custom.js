@@ -458,6 +458,8 @@ html[${HTML_ACTIVE_ATTR}="1"] :is([data-side-panel-strip], [data-ag-wp-topbar="1
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"],
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
+  position: relative;
+  z-index: 2;
   background-color: color-mix(in srgb, var(--sidebar, var(--background, #f6f6f7)) var(--ag-user-wp-sidebar, 28%), transparent) !important;
   backdrop-filter: blur(14px) saturate(1.22);
   -webkit-backdrop-filter: blur(14px) saturate(1.22);
@@ -520,8 +522,10 @@ html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] kbd {
   border: 1px solid rgba(255, 255, 255, 0.34) !important;
   box-shadow: none !important;
 }
-/* 最顶部系统菜单栏 + 聊天顶栏：清除内部实心白底，统一为无硬割裂线的通透渐隐毛玻璃 */
+/* 最顶部系统菜单栏 + 聊天顶栏：明确层叠顺序（菜单栏 z-index: 30 > 侧栏 2 > 面包屑栏 1），避免下拉菜单被盖住 */
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) {
+  position: relative;
+  z-index: 30 !important;
   background: color-mix(in srgb, var(--background, #ffffff) 32%, transparent) !important;
   background-color: color-mix(in srgb, var(--background, #ffffff) 32%, transparent) !important;
   backdrop-filter: blur(16px) saturate(1.22);
@@ -530,14 +534,16 @@ html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data
   box-shadow: none !important;
   text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) > div:not([data-testid="custom-window-controls"]),
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) nav,
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) [data-ag-wp-menubar-child="1"] {
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) > div:not([data-testid="custom-window-controls"]):not([role="menu"]):not([role="listbox"]),
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) nav:not([role="menu"]),
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) [data-ag-wp-menubar-child="1"]:not([role="menu"]) {
   background: transparent !important;
   background-color: transparent !important;
   border-bottom: 0 !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] {
+  position: relative;
+  z-index: 1;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--background, #ffffff) 34%, transparent) 0%, color-mix(in srgb, var(--background, #ffffff) 12%, transparent) 78%, transparent 100%) !important;
   backdrop-filter: blur(10px) saturate(1.15);
   -webkit-backdrop-filter: blur(10px) saturate(1.15);
