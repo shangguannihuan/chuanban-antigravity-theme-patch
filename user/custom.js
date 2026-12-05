@@ -826,6 +826,10 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-side-inner', 'data-ag-wp-nav-item', 'data-ag-wp-nav-row', 'data-ag-wp-nav-kebab', 'data-ag-wp-nav-kebab-abs', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-topbar-child', 'data-ag-wp-menubar', 'data-ag-wp-menubar-child', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
         document.querySelectorAll(`[${attr}="1"]`).forEach((el) => el.removeAttribute(attr));
       }
+      document.querySelectorAll('[data-ag-wp-kebab-dy]').forEach((el) => {
+        el.style.removeProperty('transform');
+        el.removeAttribute('data-ag-wp-kebab-dy');
+      });
       return;
     }
     const skipEl = (el) =>
@@ -1008,38 +1012,41 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         sideRoot.setAttribute('data-ag-wp-sidebar', '1');
         sideRoot.removeAttribute('data-ag-wp-clear');
         markChain(sideRoot.parentElement, 'data-ag-wp-clear');
-        // 垂直居中对齐「扩展插件 / Token 统计」右侧的 ⋮ 更多操作按钮（兼容 <div role="button"> 与两层父容器）
+        // 几何像素级居中对齐「扩展插件 / Token 统计」右侧相邻的 ⋮ 按钮（不依赖父容器嵌套层级）
         const kebabNavRe = /^(?:扩展插件|技能与自定义|Customizations|Token\s*统计|Token\s*Analytics)/i;
+        const navTargets = [];
         sideRoot.querySelectorAll('a, button, [role="button"]').forEach((el) => {
           const txt = (el.textContent || '').trim();
           if (!kebabNavRe.test(txt)) return;
           const er = el.getBoundingClientRect();
-          if (er.top < 45 || er.top > 280 || er.height < 20 || er.height > 52) return;
-          let row = el.parentElement;
-          for (let up = 0; up < 3 && row && row !== sideRoot; up++) {
-            const rr = row.getBoundingClientRect();
-            if (rr.height >= 24 && rr.height <= 56) {
-              const otherBtns = Array.from(row.querySelectorAll('button, [role="button"]')).filter(
-                (b) => b !== el && !el.contains(b) && !b.contains(el)
-              );
-              if (otherBtns.length > 0) {
-                row.setAttribute('data-ag-wp-nav-row', '1');
-                otherBtns.forEach((b) => {
-                  b.setAttribute('data-ag-wp-nav-kebab', '1');
-                  const bp = getComputedStyle(b).position;
-                  const pp = b.parentElement && b.parentElement !== row ? getComputedStyle(b.parentElement).position : '';
-                  if (bp === 'absolute') {
-                    b.setAttribute('data-ag-wp-nav-kebab-abs', '1');
-                  } else if (pp === 'absolute' && b.parentElement) {
-                    b.parentElement.setAttribute('data-ag-wp-nav-kebab-abs', '1');
+          if (er.width >= 60 && er.top >= 40 && er.top <= 320 && er.height >= 20 && er.height <= 56) {
+            navTargets.push({ el, er });
+          }
+        });
+        if (navTargets.length > 0) {
+          sideRoot.querySelectorAll('button, [role="button"]').forEach((b) => {
+            const br = b.getBoundingClientRect();
+            if (br.width <= 0 || br.width > 40 || br.height <= 0 || br.height > 40) return;
+            const prevDy = Number(b.getAttribute('data-ag-wp-kebab-dy') || '0') || 0;
+            const rawTop = br.top - prevDy;
+            const rawCenterY = rawTop + br.height / 2;
+            for (const { el, er } of navTargets) {
+              if (b === el || el.contains(b) || b.contains(el)) continue;
+              if (br.left >= er.right - 16 && br.left <= er.right + 44 && rawTop >= er.top - 14 && rawTop <= er.bottom + 6) {
+                const targetDy = Math.round((er.top + er.height / 2) - rawCenterY);
+                if (Math.abs(targetDy) <= 24) {
+                  b.setAttribute('data-ag-wp-kebab-dy', String(targetDy));
+                  if (targetDy !== 0) {
+                    b.style.setProperty('transform', `translateY(${targetDy}px)`, 'important');
+                  } else {
+                    b.style.removeProperty('transform');
                   }
-                });
+                }
                 break;
               }
             }
-            row = row.parentElement;
-          }
-        });
+          });
+        }
       }
     });
   }
@@ -1439,6 +1446,13 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   if (document.body) {
     wpDomObserver.observe(document.body, { childList: true, subtree: true });
   }
+  const onSidebarHoverSync = (ev) => {
+    const t = ev && ev.target;
+    if (t && t.closest && t.closest('[data-ag-wp-sidebar="1"]')) {
+      scheduleWallpaperDomSync();
+    }
+  };
+  document.addEventListener('mouseover', onSidebarHoverSync, true);
   const settingsTimer = setInterval(() => {
     ensureSettingsControls();
     if (prefs.enabled && currentDataUri) {
@@ -1452,6 +1466,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       clearInterval(settingsTimer);
       if (syncRafId) cancelAnimationFrame(syncRafId);
       wpDomObserver.disconnect();
+      document.removeEventListener('mouseover', onSidebarHoverSync, true);
       currentDataUri = '';
       syncWallpaperClearAncestors(false);
       if (document.documentElement) {
