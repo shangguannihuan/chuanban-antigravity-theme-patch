@@ -289,9 +289,9 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
 
   const DEFAULT_PREFS = {
     enabled: false,
-    overlayOpacity: 48,
+    overlayOpacity: 22,
     blurPx: 0,
-    surfaceAlpha: 30,
+    surfaceAlpha: 18,
     fileName: ''
   };
 
@@ -313,8 +313,8 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
   }
 
   let prefs = loadPrefs();
-  let currentObjectUrl = null;
-  let hasStoredBlob = false;
+  let currentDataUri = '';
+  let hasStoredImage = false;
   let panelExpanded = false;
   let disposed = false;
 
@@ -322,6 +322,19 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
     } catch {}
+  }
+
+  function blobToDataUri(blob) {
+    return new Promise((resolve, reject) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(reader.error || new Error('FileReader error'));
+        reader.readAsDataURL(blob);
+      } catch (err) {
+        reject(err);
+      }
+    });
   }
 
   function openDb() {
@@ -356,11 +369,11 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
     }
   }
 
-  async function idbSetImage(blob) {
+  async function idbSetImage(dataUri) {
     const db = await openDb();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readwrite');
-      const req = tx.objectStore(DB_STORE).put(blob, DB_KEY);
+      const req = tx.objectStore(DB_STORE).put(dataUri, DB_KEY);
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });
@@ -391,6 +404,7 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
   z-index: 0 !important;
   pointer-events: none !important;
   overflow: hidden !important;
+  user-select: none !important;
   display: none;
 }
 html[${HTML_ACTIVE_ATTR}="1"] #${LAYER_ID} {
@@ -403,10 +417,11 @@ body[data-has-three-layer-browser-hole="true"] #${LAYER_ID} {
 }
 #${LAYER_ID} .ag-user-wp-img {
   position: absolute;
-  inset: -20px;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   filter: blur(var(--ag-user-wp-blur, 0px));
   transform: scale(var(--ag-user-wp-scale, 1));
   transition: filter 120ms ease;
@@ -415,26 +430,31 @@ body[data-has-three-layer-browser-hole="true"] #${LAYER_ID} {
   position: absolute;
   inset: 0;
   background-color: var(--background, #ffffff);
-  opacity: var(--ag-user-wp-veil, 0.48);
+  opacity: var(--ag-user-wp-veil, 0.22);
   transition: opacity 120ms ease;
 }
+html[${HTML_ACTIVE_ATTR}="1"],
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]),
 html[${HTML_ACTIVE_ATTR}="1"] body[data-agy-font]:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) {
+  background: transparent !important;
   background-color: transparent !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] #root {
+html[${HTML_ACTIVE_ATTR}="1"] #root,
+html[${HTML_ACTIVE_ATTR}="1"] #root > div,
+html[${HTML_ACTIVE_ATTR}="1"] .theme-standalone {
   position: relative;
   z-index: 1;
+  background: transparent !important;
   background-color: transparent !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, .agy-inset-shell, main, .agy-home, .agy-titlebar):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor) {
-  background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 30%), transparent) !important;
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home, .agy-titlebar):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor) {
+  background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 18%), transparent) !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 42%), transparent) !important;
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 30%), transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] .surface-composer-card {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 78%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 76%, transparent) !important;
   backdrop-filter: blur(10px);
 }
 button[${BTN_ATTR}="1"] {
@@ -564,11 +584,14 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       layer = document.createElement('div');
       layer.id = LAYER_ID;
       layer.setAttribute('aria-hidden', 'true');
-      const imgDiv = document.createElement('div');
-      imgDiv.className = 'ag-user-wp-img';
+      layer.setAttribute('data-plugin-theme-wallpaper', 'chat');
+      const imgEl = document.createElement('img');
+      imgEl.className = 'ag-user-wp-img';
+      imgEl.alt = '';
+      imgEl.draggable = false;
       const veilDiv = document.createElement('div');
       veilDiv.className = 'ag-user-wp-veil';
-      layer.appendChild(imgDiv);
+      layer.appendChild(imgEl);
       layer.appendChild(veilDiv);
       document.body.insertBefore(layer, document.body.firstChild);
     }
@@ -578,7 +601,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   function applyWallpaperVisuals() {
     if (disposed) return;
     const layer = ensureLayer();
-    const active = Boolean(prefs.enabled && currentObjectUrl);
+    const active = Boolean(prefs.enabled && currentDataUri);
     if (document.documentElement) {
       if (active) {
         document.documentElement.setAttribute(HTML_ACTIVE_ATTR, '1');
@@ -587,14 +610,25 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       }
       document.documentElement.style.setProperty('--ag-user-wp-veil', String((prefs.overlayOpacity / 100).toFixed(2)));
       document.documentElement.style.setProperty('--ag-user-wp-blur', `${prefs.blurPx}px`);
-      document.documentElement.style.setProperty('--ag-user-wp-scale', prefs.blurPx > 0 ? '1.04' : '1');
+      document.documentElement.style.setProperty('--ag-user-wp-scale', prefs.blurPx > 0 ? '1.05' : '1');
       document.documentElement.style.setProperty('--ag-user-wp-surface', `${prefs.surfaceAlpha}%`);
       document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(92, prefs.surfaceAlpha + 12)}%`);
     }
+    if (document.body) {
+      if (active) {
+        document.body.setAttribute('data-ag-has-chat-wallpaper', '1');
+      } else if (!document.querySelector('[data-plugin-theme-wallpaper="chat"]:not(#' + LAYER_ID + ')')) {
+        document.body.removeAttribute('data-ag-has-chat-wallpaper');
+      }
+    }
     if (layer) {
-      const imgDiv = layer.querySelector('.ag-user-wp-img');
-      if (imgDiv) {
-        imgDiv.style.backgroundImage = active ? `url("${currentObjectUrl}")` : 'none';
+      const imgEl = layer.querySelector('img.ag-user-wp-img');
+      if (imgEl) {
+        if (active) {
+          if (imgEl.getAttribute('src') !== currentDataUri) imgEl.src = currentDataUri;
+        } else {
+          imgEl.removeAttribute('src');
+        }
       }
     }
     syncSettingsUiState();
@@ -603,12 +637,11 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   async function handleFileSelected(file) {
     if (!file || !String(file.type || '').startsWith('image/')) return;
     try {
-      await idbSetImage(file);
-      if (currentObjectUrl) {
-        try { URL.revokeObjectURL(currentObjectUrl); } catch {}
-      }
-      currentObjectUrl = URL.createObjectURL(file);
-      hasStoredBlob = true;
+      const dataUri = await blobToDataUri(file);
+      if (!dataUri) return;
+      await idbSetImage(dataUri);
+      currentDataUri = dataUri;
+      hasStoredImage = true;
       prefs.enabled = true;
       prefs.fileName = file.name || '自定义背景图';
       panelExpanded = true;
@@ -621,11 +654,8 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
 
   async function clearWallpaper() {
     await idbDeleteImage();
-    if (currentObjectUrl) {
-      try { URL.revokeObjectURL(currentObjectUrl); } catch {}
-      currentObjectUrl = null;
-    }
-    hasStoredBlob = false;
+    currentDataUri = '';
+    hasStoredImage = false;
     prefs.enabled = false;
     prefs.fileName = '';
     savePrefs();
@@ -715,7 +745,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   function syncSettingsUiState() {
     const btn = document.querySelector(`button[${BTN_ATTR}="1"]`);
     if (btn) {
-      const isActive = Boolean(prefs.enabled && currentObjectUrl);
+      const isActive = Boolean(prefs.enabled && currentDataUri);
       btn.setAttribute('data-wp-active', isActive ? '1' : '0');
       btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     }
@@ -724,22 +754,22 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       panel.style.display = panelExpanded ? 'flex' : 'none';
       const thumb = panel.querySelector('.ag-wp-thumb');
       if (thumb) {
-        thumb.style.backgroundImage = currentObjectUrl ? `url("${currentObjectUrl}")` : 'none';
+        thumb.style.backgroundImage = currentDataUri ? `url("${currentDataUri}")` : 'none';
       }
       const sub = panel.querySelector('.ag-wp-sub');
       if (sub) {
-        sub.textContent = hasStoredBlob
+        sub.textContent = hasStoredImage
           ? `${prefs.fileName || '已上传图片'}${prefs.enabled ? ' · 已启用' : ' · 已暂停'}`
           : '点击「上传图片」或将图片拖到此处';
       }
       const toggleBtn = panel.querySelector('[data-wp-toggle="1"]');
       if (toggleBtn) {
-        toggleBtn.style.display = hasStoredBlob ? 'inline-flex' : 'none';
+        toggleBtn.style.display = hasStoredImage ? 'inline-flex' : 'none';
         toggleBtn.textContent = prefs.enabled ? '暂停背景' : '启用背景';
       }
       const clearBtn = panel.querySelector('[data-wp-clear="1"]');
       if (clearBtn) {
-        clearBtn.style.display = hasStoredBlob ? 'inline-flex' : 'none';
+        clearBtn.style.display = hasStoredImage ? 'inline-flex' : 'none';
       }
     }
   }
@@ -768,7 +798,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       wpBtn.addEventListener('click', (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        if (!hasStoredBlob) {
+        if (!hasStoredImage) {
           panelExpanded = true;
           syncSettingsUiState();
           triggerFilePicker();
@@ -897,11 +927,20 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   }
 
   void (async () => {
-    const savedBlob = await idbGetImage();
+    const saved = await idbGetImage();
     if (disposed) return;
-    if (savedBlob instanceof Blob) {
-      currentObjectUrl = URL.createObjectURL(savedBlob);
-      hasStoredBlob = true;
+    if (typeof saved === 'string' && saved.startsWith('data:image/')) {
+      currentDataUri = saved;
+      hasStoredImage = true;
+    } else if (saved instanceof Blob) {
+      try {
+        const uri = await blobToDataUri(saved);
+        if (!disposed && uri) {
+          currentDataUri = uri;
+          hasStoredImage = true;
+          void idbSetImage(uri);
+        }
+      } catch {}
     }
     applyWallpaperVisuals();
   })();
@@ -913,12 +952,12 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     ctx.onCleanup(() => {
       disposed = true;
       clearInterval(settingsTimer);
-      if (currentObjectUrl) {
-        try { URL.revokeObjectURL(currentObjectUrl); } catch {}
-        currentObjectUrl = null;
-      }
+      currentDataUri = '';
       if (document.documentElement) {
         document.documentElement.removeAttribute(HTML_ACTIVE_ATTR);
+      }
+      if (document.body && !document.querySelector('[data-plugin-theme-wallpaper="chat"]:not(#' + LAYER_ID + ')')) {
+        document.body.removeAttribute('data-ag-has-chat-wallpaper');
       }
       document.getElementById(LAYER_ID)?.remove();
       document.getElementById(STYLE_ID)?.remove();
