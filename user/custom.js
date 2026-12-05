@@ -281,6 +281,7 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
   const BTN_ATTR = 'data-ag-user-wp-btn';
   const PANEL_ATTR = 'data-ag-user-wp-panel';
   const HTML_ACTIVE_ATTR = 'data-ag-user-wp';
+  const HTML_CARDS_ATTR = 'data-ag-user-wp-cards';
   const PREFS_KEY = 'ag_user_wallpaper_prefs_v1';
   const DB_NAME = 'ag_user_wallpaper_db';
   const DB_STORE = 'images';
@@ -289,7 +290,8 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
 
   const DEFAULT_PREFS = {
     enabled: false,
-    overlayOpacity: 22,
+    frostedCards: true,
+    overlayOpacity: 20,
     blurPx: 0,
     surfaceAlpha: 18,
     fileName: ''
@@ -302,6 +304,7 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
       const parsed = JSON.parse(raw);
       return {
         enabled: Boolean(parsed.enabled),
+        frostedCards: parsed.frostedCards !== false,
         overlayOpacity: Number.isFinite(Number(parsed.overlayOpacity)) ? Math.min(92, Math.max(0, Number(parsed.overlayOpacity))) : DEFAULT_PREFS.overlayOpacity,
         blurPx: Number.isFinite(Number(parsed.blurPx)) ? Math.min(24, Math.max(0, Number(parsed.blurPx))) : DEFAULT_PREFS.blurPx,
         surfaceAlpha: Number.isFinite(Number(parsed.surfaceAlpha)) ? Math.min(88, Math.max(0, Number(parsed.surfaceAlpha))) : DEFAULT_PREFS.surfaceAlpha,
@@ -447,16 +450,48 @@ html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data
   background-color: transparent !important;
   background-image: none !important;
 }
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"],
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 24%), transparent) !important;
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 48%), transparent) !important;
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home, .agy-titlebar):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor) {
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) .agy-titlebar {
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 44%), transparent) !important;
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor) {
   background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 18%), transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] .surface-composer-card {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 76%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 80%, transparent) !important;
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+}
+/* 风格 A：AI 回复磨砂玻璃卡片，兼顾照片通透感与文字高对比清晰度 */
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-markdown-root] {
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 74%, transparent) !important;
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+  border-radius: 14px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 55%, transparent);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-markdown-root] pre {
+  background-color: color-mix(in srgb, var(--muted, var(--background, #f4f4f5)) 88%, transparent) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] .agy-user-bubble,
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-testid="user-message-content"] {
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 button[${BTN_ATTR}="1"] {
   order: 99 !important;
@@ -604,6 +639,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     if (!active) {
       document.querySelectorAll('[data-ag-wp-clear="1"]').forEach((el) => el.removeAttribute('data-ag-wp-clear'));
       document.querySelectorAll('[data-ag-wp-sidebar="1"]').forEach((el) => el.removeAttribute('data-ag-wp-sidebar'));
+      document.querySelectorAll('[data-ag-wp-no-grad="1"]').forEach((el) => el.removeAttribute('data-ag-wp-no-grad'));
       return;
     }
     const skipEl = (el) =>
@@ -635,6 +671,35 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         ? a.parentElement
         : a;
       if (start) markChain(start, 'data-ag-wp-clear');
+    });
+
+    // 清除输入框上方及周围的底部白色渐变遮罩横条
+    const composerBox = document.querySelector('[id="antigravity.agentSidePanelInputBox"]');
+    if (composerBox) {
+      let scope = composerBox.parentElement;
+      for (let up = 0; up < 4 && scope && scope !== document.body; up++) {
+        for (const child of scope.children) {
+          if (child === composerBox || child.contains(composerBox) || skipEl(child)) continue;
+          const cs = getComputedStyle(child);
+          const hasGrad = cs.backgroundImage && cs.backgroundImage.includes('gradient');
+          const r = child.getBoundingClientRect();
+          if (hasGrad && r.width > 200 && r.height > 0 && r.height < 160) {
+            child.setAttribute('data-ag-wp-no-grad', '1');
+          }
+        }
+        const scopeBg = getComputedStyle(scope).backgroundImage;
+        if (scopeBg && scopeBg.includes('gradient')) {
+          scope.setAttribute('data-ag-wp-no-grad', '1');
+        }
+        scope = scope.parentElement;
+      }
+    }
+    document.querySelectorAll('[class*="bg-gradient-to-"], [class*="from-background"], [class*="via-background"]').forEach((el) => {
+      if (skipEl(el) || el.closest('[role="dialog"], [role="menu"], .surface-composer-card, button')) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 200 && r.height > 0 && r.height < 180) {
+        el.setAttribute('data-ag-wp-no-grad', '1');
+      }
     });
 
     // 探测所有占满主区域的实色背景容器（如圆角白色对话主面板），跳过弹窗、输入框与代码块
@@ -670,14 +735,20 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     if (document.documentElement) {
       if (active) {
         document.documentElement.setAttribute(HTML_ACTIVE_ATTR, '1');
+        if (prefs.frostedCards) {
+          document.documentElement.setAttribute(HTML_CARDS_ATTR, '1');
+        } else {
+          document.documentElement.removeAttribute(HTML_CARDS_ATTR);
+        }
       } else {
         document.documentElement.removeAttribute(HTML_ACTIVE_ATTR);
+        document.documentElement.removeAttribute(HTML_CARDS_ATTR);
       }
       document.documentElement.style.setProperty('--ag-user-wp-veil', String((prefs.overlayOpacity / 100).toFixed(2)));
       document.documentElement.style.setProperty('--ag-user-wp-blur', `${prefs.blurPx}px`);
       document.documentElement.style.setProperty('--ag-user-wp-scale', prefs.blurPx > 0 ? '1.05' : '1');
       document.documentElement.style.setProperty('--ag-user-wp-surface', `${prefs.surfaceAlpha}%`);
-      document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(92, prefs.surfaceAlpha + 8)}%`);
+      document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(88, Math.max(42, prefs.surfaceAlpha + 26))}%`);
     }
     if (document.body) {
       if (active) {
@@ -836,6 +907,11 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         toggleBtn.style.display = hasStoredImage ? 'inline-flex' : 'none';
         toggleBtn.textContent = prefs.enabled ? '暂停背景' : '启用背景';
       }
+      const cardsBtn = panel.querySelector('[data-wp-cards="1"]');
+      if (cardsBtn) {
+        cardsBtn.style.display = hasStoredImage ? 'inline-flex' : 'none';
+        cardsBtn.textContent = prefs.frostedCards ? '磨砂卡片: 开' : '磨砂卡片: 关';
+      }
       const clearBtn = panel.querySelector('[data-wp-clear="1"]');
       if (clearBtn) {
         clearBtn.style.display = hasStoredImage ? 'inline-flex' : 'none';
@@ -932,6 +1008,16 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
         applyWallpaperVisuals();
       });
 
+      const cardsBtn = document.createElement('button');
+      cardsBtn.type = 'button';
+      cardsBtn.className = 'ag-wp-btn';
+      cardsBtn.setAttribute('data-wp-cards', '1');
+      cardsBtn.addEventListener('click', () => {
+        prefs.frostedCards = !prefs.frostedCards;
+        savePrefs();
+        applyWallpaperVisuals();
+      });
+
       const clearBtn = document.createElement('button');
       clearBtn.type = 'button';
       clearBtn.className = 'ag-wp-btn';
@@ -942,6 +1028,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       });
 
       actions.appendChild(uploadBtn);
+      actions.appendChild(cardsBtn);
       actions.appendChild(toggleBtn);
       actions.appendChild(clearBtn);
       head.appendChild(previewWrap);
@@ -1030,6 +1117,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       syncWallpaperClearAncestors(false);
       if (document.documentElement) {
         document.documentElement.removeAttribute(HTML_ACTIVE_ATTR);
+        document.documentElement.removeAttribute(HTML_CARDS_ATTR);
       }
       if (document.body && !document.querySelector('[data-plugin-theme-wallpaper="chat"]:not(#' + LAYER_ID + ')')) {
         document.body.removeAttribute('data-ag-has-chat-wallpaper');
