@@ -448,7 +448,9 @@ html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"],
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"]::before,
-html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"]::after {
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"]::after,
+html[${HTML_ACTIVE_ATTR}="1"] :is([class*="bg-gradient-to-l"], [class*="bg-linear-to-l"], [class*="bg-gradient-to-r"], [class*="bg-linear-to-r"]):not(button):not([role="progressbar"]):not([data-markdown-root] *),
+html[${HTML_ACTIVE_ATTR}="1"] :is([data-side-panel-strip], [data-ag-wp-topbar="1"], header) :is([class*="bg-gradient-to-"], [class*="bg-linear-to-"], [class*="from-background"], [class*="from-sidebar"], [class*="from-card"]) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -1365,6 +1367,27 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   })();
 
   ensureSettingsControls();
+  let syncRafId = 0;
+  const scheduleWallpaperDomSync = () => {
+    if (disposed || syncRafId || !prefs.enabled || !currentDataUri) return;
+    syncRafId = requestAnimationFrame(() => {
+      syncRafId = 0;
+      if (!disposed && prefs.enabled && currentDataUri) {
+        syncWallpaperClearAncestors(true);
+      }
+    });
+  };
+  const wpDomObserver = new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (m.addedNodes && m.addedNodes.length > 0) {
+        scheduleWallpaperDomSync();
+        break;
+      }
+    }
+  });
+  if (document.body) {
+    wpDomObserver.observe(document.body, { childList: true, subtree: true });
+  }
   const settingsTimer = setInterval(() => {
     ensureSettingsControls();
     if (prefs.enabled && currentDataUri) {
@@ -1376,6 +1399,8 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     ctx.onCleanup(() => {
       disposed = true;
       clearInterval(settingsTimer);
+      if (syncRafId) cancelAnimationFrame(syncRafId);
+      wpDomObserver.disconnect();
       currentDataUri = '';
       syncWallpaperClearAncestors(false);
       if (document.documentElement) {
