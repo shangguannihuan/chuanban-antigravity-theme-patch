@@ -236,3 +236,35 @@ html body #ag-quota-tooltip[data-open="1"][data-visible="1"] {
     });
   }
 })();
+
+/* 取消右下角 tok/s 胶囊点击弹出官方配额窗（图二），改为点击也固定显示/切换船板遥测详情卡（图三） */
+(() => {
+  const PILL_SEL = '#ag-live-metrics-pill, .ag-live-metrics-pill, [data-ag-metrics-pill]';
+  const onPillClickCapture = (ev) => {
+    const t = ev && ev.target;
+    if (!t || !t.closest) return;
+    const pill = t.closest(PILL_SEL);
+    if (!pill) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+
+    const tt = document.getElementById('ag-live-metrics-tooltip');
+    const ttVisible = Boolean(tt && tt.getAttribute('data-visible') === '1');
+    if (ttVisible && window.__ag_tooltip_pinned_pill === pill) {
+      window.__ag_tooltip_pinned_pill = null;
+      tt.setAttribute('data-visible', '0');
+      return;
+    }
+    window.__ag_tooltip_pinned_pill = pill;
+    if (!ttVisible) {
+      pill.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false, cancelable: true }));
+    }
+  };
+  document.addEventListener('click', onPillClickCapture, true);
+  if (ctx && typeof ctx.onCleanup === 'function') {
+    ctx.onCleanup(() => {
+      document.removeEventListener('click', onPillClickCapture, true);
+    });
+  }
+})();
