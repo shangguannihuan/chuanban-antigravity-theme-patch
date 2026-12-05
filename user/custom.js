@@ -522,10 +522,10 @@ html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] kbd {
   border: 1px solid rgba(255, 255, 255, 0.34) !important;
   box-shadow: none !important;
 }
-/* 最顶部系统菜单栏 + 聊天顶栏：明确层叠顺序（菜单栏 z-index: 30 > 侧栏 2 > 面包屑栏 1），避免下拉菜单被盖住 */
+/* 最顶部系统菜单栏 + 聊天顶栏：明确层叠顺序（菜单栏 z-index: 100 > 工具栏图标 z-50 > 侧栏 2 > 面包屑栏 1），避免下拉菜单被盖住 */
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) {
   position: relative;
-  z-index: 30 !important;
+  z-index: 100 !important;
   background: color-mix(in srgb, var(--background, #ffffff) 32%, transparent) !important;
   background-color: color-mix(in srgb, var(--background, #ffffff) 32%, transparent) !important;
   backdrop-filter: blur(16px) saturate(1.22);
