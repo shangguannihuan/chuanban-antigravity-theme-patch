@@ -404,7 +404,7 @@ html[data-ag-metrics-active="1"] :is(#antigravity\.agentSidePanelInputBox, [id="
 #${LAYER_ID} {
   position: fixed !important;
   inset: 0 !important;
-  z-index: 0 !important;
+  z-index: -1 !important;
   pointer-events: none !important;
   overflow: hidden !important;
   user-select: none !important;
@@ -442,15 +442,13 @@ html[${HTML_ACTIVE_ATTR}="1"] body[data-agy-font]:not([data-has-browser-hole="tr
   background: transparent !important;
   background-color: transparent !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] body > :not(#${LAYER_ID}):not([role="dialog"]):not([data-radix-popper-content-wrapper]):not(#ag-live-metrics-tooltip):not(#ag-quota-tooltip) {
-  position: relative;
-  z-index: 1;
-}
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-clear="1"] {
   background-color: transparent !important;
   background-image: none !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"] {
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"],
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"]::before,
+html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"]::after {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -458,40 +456,72 @@ html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"] {
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"],
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 48%), transparent) !important;
-  backdrop-filter: blur(10px) saturate(1.1);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f6f6f7)) var(--ag-user-wp-sidebar, 62%), transparent) !important;
+  backdrop-filter: blur(16px) saturate(1.18);
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) .agy-titlebar {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f5f5f5)) var(--ag-user-wp-sidebar, 44%), transparent) !important;
-  backdrop-filter: blur(10px) saturate(1.1);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] [data-ag-wp-clear="1"] {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor) {
-  background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 18%), transparent) !important;
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) .agy-titlebar,
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] {
+  background-color: color-mix(in srgb, var(--background, #ffffff) 62%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(1.18);
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+  border-bottom: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.18)) 50%, transparent);
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor):not([data-ag-wp-topbar="1"]) {
+  background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 12%), transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] .surface-composer-card {
   background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 80%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(1.12);
-  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
-/* 风格 A：AI 回复磨砂玻璃卡片，兼顾照片通透感与文字高对比清晰度 */
+/* 风格 A：Apple 磨砂玻璃卡片体系（AI 回复 + 思考折叠条 + 文件变更审阅条 + 底部操作栏） */
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-markdown-root] {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 74%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(1.12);
-  -webkit-backdrop-filter: blur(12px) saturate(1.12);
-  border-radius: 14px;
-  padding: 12px 16px;
-  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 55%, transparent);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 72%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  border-radius: 16px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 55%, transparent);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"][data-ag-theme-mode="dark"] [data-markdown-root],
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] body.dark [data-markdown-root] {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-markdown-root] pre {
   background-color: color-mix(in srgb, var(--muted, var(--background, #f4f4f5)) 88%, transparent) !important;
 }
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-ag-wp-pill="1"] {
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 70%, transparent) !important;
+  backdrop-filter: blur(12px) saturate(1.18);
+  -webkit-backdrop-filter: blur(12px) saturate(1.18);
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  width: fit-content;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 50%, transparent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-ag-wp-card-sm="1"] {
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 74%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-radius: 12px !important;
+  padding: 6px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 55%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] .agy-user-bubble,
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-testid="user-message-content"] {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 86%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.07);
 }
 button[${BTN_ATTR}="1"] {
   order: 99 !important;
@@ -637,9 +667,9 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   function syncWallpaperClearAncestors(active) {
     if (!document.body) return;
     if (!active) {
-      document.querySelectorAll('[data-ag-wp-clear="1"]').forEach((el) => el.removeAttribute('data-ag-wp-clear'));
-      document.querySelectorAll('[data-ag-wp-sidebar="1"]').forEach((el) => el.removeAttribute('data-ag-wp-sidebar'));
-      document.querySelectorAll('[data-ag-wp-no-grad="1"]').forEach((el) => el.removeAttribute('data-ag-wp-no-grad'));
+      for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
+        document.querySelectorAll(`[${attr}="1"]`).forEach((el) => el.removeAttribute(attr));
+      }
       return;
     }
     const skipEl = (el) =>
@@ -647,7 +677,8 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       el === document.body ||
       el === document.documentElement ||
       el.id === LAYER_ID ||
-      el.matches?.('.surface-composer-card, [role="dialog"], [role="menu"], [role="listbox"], #ag-sidebar-quota-btn, #ag-live-metrics-tooltip, #ag-quota-tooltip, .agy-card');
+      el.matches?.('.surface-composer-card, [role="dialog"], [role="menu"], [role="listbox"], #ag-sidebar-quota-btn, #ag-live-metrics-tooltip, #ag-quota-tooltip, .agy-card, [data-testid="custom-window-controls"], [data-testid^="window-control-"]') ||
+      Boolean(el.closest?.('[data-testid="custom-window-controls"]'));
 
     const markChain = (startEl, attrName) => {
       let cur = startEl;
@@ -664,7 +695,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     };
 
     const mainAnchors = document.querySelectorAll(
-      '[id="antigravity.agentSidePanelInputBox"], [data-markdown-root], main, .agy-inset-shell, .agy-home, .agy-titlebar'
+      '[id="antigravity.agentSidePanelInputBox"], [data-markdown-root], main, .agy-inset-shell, .agy-home'
     );
     mainAnchors.forEach((a) => {
       const start = a.id === 'antigravity.agentSidePanelInputBox' || a.hasAttribute('data-markdown-root')
@@ -673,41 +704,82 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       if (start) markChain(start, 'data-ag-wp-clear');
     });
 
-    // 清除输入框上方及周围的底部白色渐变遮罩横条
+    // 1. 彻底清除输入框上方及聊天区底部的白色渐变横条（覆盖元素自身 + ::before / ::after + Tailwind v4 bg-linear-to-*）
     const composerBox = document.querySelector('[id="antigravity.agentSidePanelInputBox"]');
-    if (composerBox) {
-      let scope = composerBox.parentElement;
-      for (let up = 0; up < 4 && scope && scope !== document.body; up++) {
-        for (const child of scope.children) {
-          if (child === composerBox || child.contains(composerBox) || skipEl(child)) continue;
-          const cs = getComputedStyle(child);
-          const hasGrad = cs.backgroundImage && cs.backgroundImage.includes('gradient');
-          const r = child.getBoundingClientRect();
-          if (hasGrad && r.width > 200 && r.height > 0 && r.height < 160) {
-            child.setAttribute('data-ag-wp-no-grad', '1');
-          }
+    const composerRect = composerBox ? composerBox.getBoundingClientRect() : null;
+    const allStrips = document.querySelectorAll('div, section, footer, header');
+    for (const el of allStrips) {
+      if (skipEl(el) || el.closest('[role="dialog"], [role="menu"], [role="listbox"], .surface-composer-card, [data-markdown-root], button, pre, code')) continue;
+      const r = el.getBoundingClientRect();
+      // 检测顶部面包屑栏（位于聊天主区最顶部，高度 30~58px，宽度 > 300px）
+      if (r.width > 300 && r.height >= 28 && r.height <= 56 && r.top >= 20 && r.top <= 48 && r.left > 140) {
+        const hasTitleText = (el.textContent || '').trim().length > 0 && el.querySelectorAll('button').length >= 1;
+        if (hasTitleText && !el.closest('[data-ag-wp-topbar="1"]')) {
+          el.setAttribute('data-ag-wp-topbar', '1');
+          el.removeAttribute('data-ag-wp-clear');
         }
-        const scopeBg = getComputedStyle(scope).backgroundImage;
-        if (scopeBg && scopeBg.includes('gradient')) {
-          scope.setAttribute('data-ag-wp-no-grad', '1');
+      }
+      // 检测输入框上方那条白色渐变淡出横杠（宽高比大、位于输入框上方或紧贴输入框附近）
+      if (r.width > 240 && r.height > 4 && r.height < 180) {
+        const cs = getComputedStyle(el);
+        const bgImg = cs.backgroundImage || '';
+        const befBg = getComputedStyle(el, '::before').backgroundImage || '';
+        const aftBg = getComputedStyle(el, '::after').backgroundImage || '';
+        const hasGrad = bgImg.includes('gradient') || befBg.includes('gradient') || aftBg.includes('gradient');
+        const nearComposerTop =
+          composerRect &&
+          r.left >= composerRect.left - 240 &&
+          r.bottom >= composerRect.top - 90 &&
+          r.top <= composerRect.top + 40;
+        const isFadeClass =
+          typeof el.className === 'string' &&
+          /(?:bg-gradient-to-|bg-linear-to-|from-background|via-background|mask-)/i.test(el.className);
+        if (hasGrad || (nearComposerTop && (isFadeClass || cs.pointerEvents === 'none'))) {
+          el.setAttribute('data-ag-wp-no-grad', '1');
         }
-        scope = scope.parentElement;
       }
     }
-    document.querySelectorAll('[class*="bg-gradient-to-"], [class*="from-background"], [class*="via-background"]').forEach((el) => {
-      if (skipEl(el) || el.closest('[role="dialog"], [role="menu"], .surface-composer-card, button')) return;
-      const r = el.getBoundingClientRect();
-      if (r.width > 200 && r.height > 0 && r.height < 180) {
-        el.setAttribute('data-ag-wp-no-grad', '1');
-      }
-    });
 
-    // 探测所有占满主区域的实色背景容器（如圆角白色对话主面板），跳过弹窗、输入框与代码块
+    // 2. 给聊天区内游离在磨砂卡片外的辅助行（「已工作 1m >」「1 个文件变更 · 审阅」「👍 👎 刚刚」）套上同款轻磨砂胶囊
+    const workRe = /^(?:已工作|已思考|思考了|Worked for|Thought for)\s/i;
+    const changeRe = /^\d+\s*(?:个文件变更|files?\s+changed)/i;
+    const timeRe = /(?:刚刚|分钟前|小时前|天前|Just now|\d+[smhd]\s*ago)/i;
+    const chatContainer = composerBox ? (composerBox.closest('.agy-inset-shell, main') || document.body) : document.body;
+    if (chatContainer) {
+      chatContainer.querySelectorAll('button').forEach((btn) => {
+        if (skipEl(btn) || btn.closest('[data-markdown-root], .surface-composer-card, [data-ag-wp-topbar="1"], [role="dialog"], [role="menu"]')) return;
+        const txt = (btn.textContent || '').trim();
+        if (workRe.test(txt)) {
+          btn.setAttribute('data-ag-wp-pill', '1');
+        } else if (changeRe.test(txt) || txt === '审阅' || txt === 'Review') {
+          let row = btn.parentElement;
+          for (let i = 0; i < 4 && row && row !== chatContainer; i++) {
+            const rr = row.getBoundingClientRect();
+            if (rr.width > 220 && rr.height >= 26 && rr.height <= 64) {
+              row.setAttribute('data-ag-wp-card-sm', '1');
+              break;
+            }
+            row = row.parentElement;
+          }
+        }
+      });
+      chatContainer.querySelectorAll('div').forEach((div) => {
+        if (skipEl(div) || div.closest('[data-markdown-root], .surface-composer-card, [data-ag-wp-topbar="1"], [data-ag-wp-card-sm="1"], [data-ag-wp-pill="1"], [role="dialog"], [role="menu"]')) return;
+        const r = div.getBoundingClientRect();
+        if (r.height < 20 || r.height > 40 || r.width < 60 || r.width > 420) return;
+        const btns = div.querySelectorAll('button');
+        if (btns.length >= 2 && btns.length <= 5 && timeRe.test(div.textContent || '')) {
+          div.setAttribute('data-ag-wp-pill', '1');
+        }
+      });
+    }
+
+    // 3. 探测所有占满主区域的实色背景容器（如圆角白色对话主面板），跳过弹窗、输入框与代码块
     const minW = Math.max(320, window.innerWidth * 0.42);
     const minH = Math.max(240, window.innerHeight * 0.42);
     const candidates = document.querySelectorAll('div, main, section');
     for (const el of candidates) {
-      if (skipEl(el) || el.getAttribute('data-ag-wp-clear') === '1' || el.getAttribute('data-ag-wp-sidebar') === '1') continue;
+      if (skipEl(el) || el.getAttribute('data-ag-wp-clear') === '1' || el.getAttribute('data-ag-wp-sidebar') === '1' || el.getAttribute('data-ag-wp-topbar') === '1') continue;
       if (el.closest('[role="dialog"], [role="menu"], [role="listbox"], .surface-composer-card, pre, code')) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width < minW || rect.height < minH) continue;
@@ -716,6 +788,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       el.setAttribute('data-ag-wp-clear', '1');
     }
 
+    // 4. 左侧栏统一为整块柔和毛玻璃
     const sidebarAnchors = document.querySelectorAll(
       '[data-testid="conversation-list-sidebar"], [data-testid="settings-button"]'
     );
