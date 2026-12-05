@@ -456,10 +456,10 @@ html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-no-grad="1"]::after {
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"],
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-sidebar, [class*="bg-sidebar"], aside, [data-testid="conversation-list-sidebar"]):not(.surface-opaque):not(.browser-hole-ancestor) {
-  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f6f6f7)) var(--ag-user-wp-sidebar, 62%), transparent) !important;
-  backdrop-filter: blur(20px) saturate(1.22);
-  -webkit-backdrop-filter: blur(20px) saturate(1.22);
-  border-right: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 48%, transparent);
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f6f6f7)) var(--ag-user-wp-sidebar, 54%), transparent) !important;
+  backdrop-filter: blur(24px) saturate(1.28);
+  -webkit-backdrop-filter: blur(24px) saturate(1.28);
+  border-right: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 42%, transparent);
 }
 /* 清除左侧栏内部所有按钮/分组/项目行自带的实心白底“纸条”，让整条侧栏成为一整块无缝毛玻璃 */
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is(div, nav, section, ul, li, header, a, button):not([data-selected="true"]):not([aria-selected="true"]):not([data-active="true"]):not(:hover):not(#ag-sidebar-quota-btn):not(.ag-user-quota-refresh-btn):not([data-ag-wp-keep-bg="1"]) {
@@ -475,80 +475,106 @@ html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data
   box-shadow: none !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-sidebar="1"] :is([data-selected="true"], [aria-selected="true"], [data-active="true"]) {
-  background-color: color-mix(in srgb, var(--foreground, #000000) 11%, transparent) !important;
+  background-color: color-mix(in srgb, var(--foreground, #000000) 10%, transparent) !important;
   background-image: none !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground, #000000) 7%, transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 58%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 48%, transparent) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 42%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 42%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] #ag-sidebar-quota-btn:hover {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 74%, transparent) !important;
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 62%, transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] [data-ag-wp-sidebar="1"] kbd {
   background-color: color-mix(in srgb, var(--foreground, #000000) 6%, transparent) !important;
   border-color: color-mix(in srgb, var(--foreground, #000000) 10%, transparent) !important;
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) .agy-titlebar,
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] {
-  background-color: color-mix(in srgb, var(--background, #ffffff) 62%, transparent) !important;
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  border-bottom: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.18)) 48%, transparent);
+/* 最顶部系统菜单栏 + 聊天顶栏统一为无缝毛玻璃，消除顶部白条断层 */
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.agy-titlebar, [data-ag-wp-menubar="1"]) {
+  background-color: color-mix(in srgb, var(--sidebar, var(--background, #f6f6f7)) 56%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border-bottom: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.18)) 35%, transparent);
 }
-html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor):not([data-ag-wp-topbar="1"]) {
-  background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 12%), transparent) !important;
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) [data-ag-wp-topbar="1"] {
+  background-color: color-mix(in srgb, var(--background, #ffffff) 48%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(1.25);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  border-bottom: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.18)) 38%, transparent);
+}
+/* 去除主画布外圈圆角嵌框线，让壁纸无缝铺展到界面边界 */
+html[${HTML_ACTIVE_ATTR}="1"] .agy-sheet[data-sheet-inset] [data-main-content-body]::after,
+html[${HTML_ACTIVE_ATTR}="1"] .agy-inset-shell [data-side-panel-body]::after {
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"] body:not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]):not([data-has-three-layer-browser-hole="true"]) :is(.bg-background, [class*="bg-background"], .agy-inset-shell, main, .agy-home):not([role="dialog"]):not([role="menu"]):not([role="listbox"]):not(.surface-opaque):not(.browser-hole-ancestor):not([data-ag-wp-topbar="1"]):not([data-ag-wp-menubar="1"]) {
+  background-color: color-mix(in srgb, var(--background, #ffffff) var(--ag-user-wp-surface, 10%), transparent) !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"] .surface-composer-card {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 80%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 76%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(1.28);
+  -webkit-backdrop-filter: blur(20px) saturate(1.28);
+  border-color: color-mix(in srgb, var(--border, rgba(128,128,128,0.25)) 52%, transparent) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
 }
-/* 风格 A：Apple 磨砂玻璃卡片体系（AI 回复 + 思考折叠条 + 文件变更审阅条 + 底部操作栏） */
+/* 风格 A：统一 Apple 磨砂玻璃卡片体系（AI 回复 + 思考折叠条 + 文件变更审阅条 + 底部操作栏 + 用户气泡） */
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-markdown-root] {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 72%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(1.25);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 70%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.28);
+  -webkit-backdrop-filter: blur(18px) saturate(1.28);
   border-radius: 16px;
   padding: 14px 18px;
-  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 55%, transparent);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 48%, transparent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"][data-ag-theme-mode="dark"] [data-markdown-root],
-html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] body.dark [data-markdown-root] {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] body.dark [data-markdown-root],
+html[${HTML_ACTIVE_ATTR}="1"][data-ag-theme-mode="dark"] .surface-composer-card,
+html[${HTML_ACTIVE_ATTR}="1"] body.dark .surface-composer-card {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-markdown-root] pre {
-  background-color: color-mix(in srgb, var(--muted, var(--background, #f4f4f5)) 88%, transparent) !important;
+  background-color: color-mix(in srgb, var(--muted, var(--background, #f4f4f5)) 84%, transparent) !important;
+  border-radius: 10px;
 }
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-ag-wp-pill="1"] {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 70%, transparent) !important;
-  backdrop-filter: blur(12px) saturate(1.18);
-  -webkit-backdrop-filter: blur(12px) saturate(1.18);
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 66%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(1.24);
+  -webkit-backdrop-filter: blur(16px) saturate(1.24);
   border-radius: 999px !important;
   padding: 3px 10px !important;
   width: fit-content;
-  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 50%, transparent);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 46%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-ag-wp-card-sm="1"] {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 74%, transparent) !important;
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 68%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
   border-radius: 12px !important;
   padding: 6px 12px !important;
-  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 55%, transparent);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 48%, transparent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-ag-wp-card-sm="1"] button {
+  background-color: color-mix(in srgb, var(--foreground, #000000) 5%, transparent) !important;
+  border-color: color-mix(in srgb, var(--border, rgba(128,128,128,0.22)) 45%, transparent) !important;
+}
+html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-ag-wp-card-sm="1"] button:hover {
+  background-color: color-mix(in srgb, var(--foreground, #000000) 10%, transparent) !important;
 }
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] .agy-user-bubble,
 html[${HTML_ACTIVE_ATTR}="1"][${HTML_CARDS_ATTR}="1"] [data-testid="user-message-content"] {
-  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 86%, transparent) !important;
-  backdrop-filter: blur(14px) saturate(1.18);
-  -webkit-backdrop-filter: blur(14px) saturate(1.18);
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.07);
+  background-color: color-mix(in srgb, var(--card, var(--background, #ffffff)) 80%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  border: 1px solid color-mix(in srgb, var(--border, rgba(128,128,128,0.2)) 45%, transparent);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 button[${BTN_ATTR}="1"] {
   order: 99 !important;
@@ -694,7 +720,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
   function syncWallpaperClearAncestors(active) {
     if (!document.body) return;
     if (!active) {
-      for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-side-inner', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
+      for (const attr of ['data-ag-wp-clear', 'data-ag-wp-sidebar', 'data-ag-wp-side-inner', 'data-ag-wp-no-grad', 'data-ag-wp-topbar', 'data-ag-wp-menubar', 'data-ag-wp-pill', 'data-ag-wp-card-sm']) {
         document.querySelectorAll(`[${attr}="1"]`).forEach((el) => el.removeAttribute(attr));
       }
       return;
@@ -738,7 +764,12 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
     for (const el of allStrips) {
       if (skipEl(el) || el.closest('[role="dialog"], [role="menu"], [role="listbox"], .surface-composer-card, [data-markdown-root], button, pre, code')) continue;
       const r = el.getBoundingClientRect();
-      // 检测顶部面包屑栏（位于聊天主区最顶部，高度 30~58px，宽度 > 300px）
+      // 检测最顶部全宽菜单栏（top <= 4, 高度 24~40px, 宽度 > 视口 80%）
+      if (r.top <= 4 && r.height >= 22 && r.height <= 40 && r.width >= window.innerWidth * 0.8 && !el.closest('[data-ag-wp-menubar="1"]')) {
+        el.setAttribute('data-ag-wp-menubar', '1');
+        el.removeAttribute('data-ag-wp-clear');
+      }
+      // 检测顶部面包屑栏（位于聊天主区最顶部，高度 28~56px，宽度 > 300px）
       if (r.width > 300 && r.height >= 28 && r.height <= 56 && r.top >= 20 && r.top <= 48 && r.left > 140) {
         const hasTitleText = (el.textContent || '').trim().length > 0 && el.querySelectorAll('button').length >= 1;
         if (hasTitleText && !el.closest('[data-ag-wp-topbar="1"]')) {
@@ -877,7 +908,7 @@ div[${PANEL_ATTR}="1"] input[type="range"] {
       document.documentElement.style.setProperty('--ag-user-wp-blur', `${prefs.blurPx}px`);
       document.documentElement.style.setProperty('--ag-user-wp-scale', prefs.blurPx > 0 ? '1.05' : '1');
       document.documentElement.style.setProperty('--ag-user-wp-surface', `${prefs.surfaceAlpha}%`);
-      document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(88, Math.max(42, prefs.surfaceAlpha + 26))}%`);
+      document.documentElement.style.setProperty('--ag-user-wp-sidebar', `${Math.min(84, Math.max(38, prefs.surfaceAlpha + 20))}%`);
     }
     if (document.body) {
       if (active) {
