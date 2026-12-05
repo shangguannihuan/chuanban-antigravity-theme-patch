@@ -105,7 +105,9 @@ button[aria-label*="隐藏飘雪"],
     (document.head || document.documentElement).appendChild(styleEl);
   }
   styleEl.textContent = `
-#ag-quota-tooltip {
+html body #ag-quota-tooltip,
+html body #ag-quota-tooltip[data-open="1"],
+html body #ag-quota-tooltip[data-open="1"][data-visible="1"] {
   display: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
